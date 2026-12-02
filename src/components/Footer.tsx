@@ -39,6 +39,7 @@ export default function Footer() {
               { href: "/blog/epub-cover-not-showing-on-kobo", label: "EPUB cover not showing on Kobo", isAnchor: false },
               { href: "/blog/kindle-cover-not-showing", label: "Kindle cover not showing", isAnchor: false },
               { href: "/blog/change-epub-cover-apple-books", label: "Change a cover in Apple Books", isAnchor: false },
+              { href: "/blog/change-epub-cover-calibre", label: "Change a cover in calibre", isAnchor: false },
             ]
           : []),
       ],
