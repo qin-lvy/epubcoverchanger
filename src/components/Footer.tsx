@@ -41,6 +41,7 @@ export default function Footer() {
               { href: "/blog/change-epub-cover-apple-books", label: "Change a cover in Apple Books", isAnchor: false },
               { href: "/blog/change-epub-cover-calibre", label: "Change a cover in calibre", isAnchor: false },
               { href: "/blog/change-epub-cover-android", label: "Change a cover on Android", isAnchor: false },
+              { href: "/blog/epub-cover-not-showing-google-play-books", label: "Play Books cover not showing", isAnchor: false },
             ]
           : []),
       ],
