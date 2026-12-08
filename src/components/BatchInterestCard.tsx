@@ -3,7 +3,6 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { captureEvent } from "@/lib/analytics";
-import { useLocale, type Locale } from "@/lib/i18n";
 import {
   BATCH_PROMPT_EVENTS,
   markBatchJoined,
@@ -12,67 +11,24 @@ import {
 
 type Status = "idle" | "open" | "sending" | "done" | "error";
 
-const COPY: Record<Locale, {
-  title: string;
-  body: string;
-  price: string;
-  notBuilt: string;
-  interest: string;
-  emailLabel: string;
-  submit: string;
-  sending: string;
-  done: string;
-  invalid: string;
-  failed: string;
-  close: string;
-}> = {
-  en: {
-    title: "Changing covers for a whole library?",
-    body: "We're considering a batch mode: drop in many EPUBs and change their covers in one go.",
-    price: "Planned price: $9, one-time.",
-    notBuilt: "It isn't built yet. Single-book changes stay free.",
-    interest: "I'd use this",
-    emailLabel: "Email me once when batch mode is ready (optional):",
-    submit: "Notify me",
-    sending: "Sending...",
-    done: "Thanks! We'll email you once when batch mode is ready.",
-    invalid: "Please enter a valid email address.",
-    failed: "Sorry, that didn't go through. Please try again later.",
-    close: "Close",
-  },
-  pt: {
-    title: "Trocando capas de uma biblioteca inteira?",
-    body: "Estamos pensando em um modo em lote: envie vários EPUBs e troque as capas de uma vez.",
-    price: "Preço previsto: US$ 9, pagamento único.",
-    notBuilt: "Ainda não está pronto. Trocar a capa de um livro continua grátis.",
-    interest: "Eu usaria isso",
-    emailLabel: "Avise-me uma vez por e-mail quando o modo em lote estiver pronto (opcional):",
-    submit: "Avise-me",
-    sending: "Enviando...",
-    done: "Obrigado! Enviaremos um e-mail quando o modo em lote estiver pronto.",
-    invalid: "Digite um endereço de e-mail válido.",
-    failed: "Desculpe, não foi possível enviar. Tente novamente mais tarde.",
-    close: "Fechar",
-  },
-  es: {
-    title: "¿Cambias portadas de toda una biblioteca?",
-    body: "Estamos pensando en un modo por lotes: sube varios EPUB y cambia sus portadas de una vez.",
-    price: "Precio previsto: 9 US$, pago único.",
-    notBuilt: "Todavía no está listo. Cambiar la portada de un libro sigue siendo gratis.",
-    interest: "Lo usaría",
-    emailLabel: "Avísame una vez por correo cuando el modo por lotes esté listo (opcional):",
-    submit: "Avísame",
-    sending: "Enviando...",
-    done: "¡Gracias! Te escribiremos cuando el modo por lotes esté listo.",
-    invalid: "Introduce un correo electrónico válido.",
-    failed: "Lo sentimos, no se pudo enviar. Inténtalo más tarde.",
-    close: "Cerrar",
-  },
+// English only for the first test round (pt/es samples are too small to read).
+const COPY = {
+  title: (n: number) => `${n} covers changed here. We're testing a batch mode.`,
+  body: "Drop in many EPUB files and give them new covers in one go. It isn't built yet; single-book changes stay free.",
+  question: "Would $9, one-time (no subscription), be fair for that?",
+  interest: "Yes, I'd use it at $9",
+  emailLabel: "Email me once if batch mode gets built (optional):",
+  submit: "Notify me",
+  sending: "Sending...",
+  done: "Thanks! We'll email you once if batch mode is built.",
+  invalid: "Please enter a valid email address.",
+  failed: "Sorry, that didn't go through. Please try again later.",
+  close: "Close",
 };
 
 export default function BatchInterestCard({ generationCount }: { generationCount: number }) {
-  const { locale } = useLocale();
-  const copy = COPY[locale] ?? COPY.en;
+  const copy = COPY;
+  const locale = "en";
   const [visible, setVisible] = useState(true);
   const [status, setStatus] = useState<Status>("idle");
   const [email, setEmail] = useState("");
@@ -138,11 +94,9 @@ export default function BatchInterestCard({ generationCount }: { generationCount
       >
         <X className="h-4 w-4" />
       </button>
-      <p className="text-sm font-semibold text-gray-800">{copy.title}</p>
+      <p className="text-sm font-semibold text-gray-800">{copy.title(generationCount)}</p>
       <p className="mt-1 text-sm text-gray-600">{copy.body}</p>
-      <p className="mt-1 text-sm text-gray-600">
-        <strong className="font-semibold text-gray-800">{copy.price}</strong> {copy.notBuilt}
-      </p>
+      <p className="mt-1 text-sm font-medium text-gray-800">{copy.question}</p>
 
       {status === "idle" && (
         <button
