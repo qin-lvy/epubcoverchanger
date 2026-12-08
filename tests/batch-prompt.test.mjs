@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  applyInternalOptOut,
   BATCH_PROMPT_EVENTS,
   BATCH_STORAGE_KEYS,
   markBatchJoined,
@@ -73,4 +74,14 @@ test("uses four distinct batch events", () => {
     "batch_waitlist_joined",
     "batch_prompt_dismissed",
   ]);
+});
+
+test("?batch=off opts an internal browser out for good", () => {
+  const local = memoryStorage();
+  applyInternalOptOut("?foo=1", local);
+  assert.equal(shouldShowBatchPrompt(local, memoryStorage(), 6), true);
+  applyInternalOptOut("?batch=off", local);
+  assert.equal(shouldShowBatchPrompt(local, memoryStorage(), 6), false);
+  applyInternalOptOut("", local);
+  assert.equal(shouldShowBatchPrompt(local, memoryStorage(), 6), false);
 });

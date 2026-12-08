@@ -21,6 +21,7 @@ export const BATCH_STORAGE_KEYS = {
   dismissCount: "ecc_batch_prompt_dismissals",
   dismissedThisVisit: "ecc_batch_prompt_dismissed_visit",
   joined: "ecc_batch_joined",
+  internal: "ecc_batch_internal",
 } as const;
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
@@ -61,6 +62,7 @@ function readInt(storage: StorageLike, key: string): number {
 export function shouldShowBatchPrompt(local: StorageLike, visit: StorageLike, generationCount: number): boolean {
   if (generationCount < BATCH_PROMPT_MIN_GENERATIONS) return false;
   if (safeGet(local, BATCH_STORAGE_KEYS.joined) === "1") return false;
+  if (safeGet(local, BATCH_STORAGE_KEYS.internal) === "1") return false;
   if (readInt(local, BATCH_STORAGE_KEYS.dismissCount) >= BATCH_PROMPT_MAX_DISMISSALS) return false;
   if (safeGet(visit, BATCH_STORAGE_KEYS.dismissedThisVisit) === "1") return false;
   return true;
@@ -73,4 +75,18 @@ export function markBatchPromptDismissed(local: StorageLike, visit: StorageLike)
 
 export function markBatchJoined(storage: StorageLike) {
   safeSet(storage, BATCH_STORAGE_KEYS.joined, "1");
+}
+
+/**
+ * Internal / test browsers: open any page once with ?batch=off and this
+ * browser never sees the card (so it never enters the test's numbers).
+ */
+export function applyInternalOptOut(search: string, local: StorageLike) {
+  try {
+    if (new URLSearchParams(search).get("batch") === "off") {
+      safeSet(local, BATCH_STORAGE_KEYS.internal, "1");
+    }
+  } catch {
+    // Ignore malformed query strings.
+  }
 }

@@ -14,7 +14,7 @@ import {
   saveGeneratedEpub,
 } from "@/lib/epub";
 import { captureToolEvent } from "@/lib/analytics";
-import { recordGeneration, shouldShowBatchPrompt } from "@/lib/batch-prompt";
+import { applyInternalOptOut, recordGeneration, shouldShowBatchPrompt } from "@/lib/batch-prompt";
 import BatchInterestCard from "./BatchInterestCard";
 import { useLocale } from "@/lib/i18n";
 import {
@@ -119,6 +119,7 @@ export default function DownloadButton({
     }
 
     try {
+      applyInternalOptOut(window.location.search, window.localStorage);
       const generationCount = recordGeneration(window.localStorage);
       if (locale === "en" &&
         shouldShowBatchPrompt(window.localStorage, window.sessionStorage, generationCount)) {
