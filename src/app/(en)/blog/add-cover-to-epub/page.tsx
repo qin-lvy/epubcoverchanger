@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { authorPath, authorPerson } from "@/lib/author";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { siteUrl } from "@/lib/localized-routes";
 
@@ -86,7 +87,7 @@ const articleSchema = {
   image: heroImage,
   datePublished: "2026-11-05",
   dateModified: "2026-11-05",
-  author: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
+  author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
 
@@ -124,7 +125,7 @@ export default function AddCoverToEpubPage() {
         How to add a cover to an EPUB file
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Last updated: November 2026 · By the EpubCoverChanger.com team
+        Last updated: November 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">

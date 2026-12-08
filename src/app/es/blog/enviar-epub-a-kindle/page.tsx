@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { authorPath, authorPerson } from "@/lib/author";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { localizedAlternates, localizedRoutes, localizedUrl } from "@/lib/localized-routes";
 
@@ -76,7 +77,7 @@ const articleSchema = {
   image: imageUrl,
   datePublished: "2026-10-19",
   dateModified: "2026-10-19",
-  author: { "@type": "Organization", name: "EpubCoverChanger.com", url: "https://epubcoverchanger.com" },
+  author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: "https://epubcoverchanger.com" },
 };
 
@@ -113,7 +114,7 @@ export default function EnviarEpubAKindlePage() {
         Cómo enviar un EPUB a Kindle (sin perder la portada)
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Publicado en octubre de 2026 · Equipo de EpubCoverChanger.com
+        Publicado en octubre de 2026 · Por <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">
