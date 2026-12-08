@@ -94,18 +94,6 @@ export default function Header() {
 
           <div className="hidden items-center gap-4 lg:flex">
             <LanguageSwitcher />
-            <Link
-              href="/login"
-              className="text-[15px] text-gray-600 hover:text-gray-900"
-            >
-              {t("nav.login")}
-            </Link>
-            <Link
-              href="/login"
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:border-gray-400 hover:bg-gray-50"
-            >
-              {t("nav.signup")}
-            </Link>
           </div>
 
           <div className="ml-3 flex shrink-0 items-center gap-3 lg:hidden">
@@ -175,22 +163,6 @@ export default function Header() {
             )}
           </nav>
 
-          <div className="flex flex-col gap-3 px-6 py-6">
-            <Link
-              href="/login"
-              className="rounded-lg border border-gray-300 px-4 py-3 text-center text-sm font-medium text-gray-700"
-              onClick={() => setMobileOpen(false)}
-            >
-              {t("nav.login")}
-            </Link>
-            <Link
-              href="/login"
-              className="rounded-lg bg-primary px-4 py-3 text-center text-sm font-semibold text-white"
-              onClick={() => setMobileOpen(false)}
-            >
-              {t("nav.signup")}
-            </Link>
-          </div>
         </div>
       )}
     </>

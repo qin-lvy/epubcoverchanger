@@ -50,7 +50,6 @@ export default function Footer() {
       links: [
         { href: homePath, label: t("footer.changeCover"), isAnchor: false },
         ...(locale === "en" ? [{ href: "/epub-metadata-editor", label: "Edit EPUB metadata", isAnchor: false }] : []),
-        { label: t("footer.batch"), comingSoon: true },
       ],
     },
     {

@@ -63,7 +63,7 @@ const sections = [
   {
     title: "Feedback and Pro early access",
     paragraphs: [
-      "If you use the feedback form, we store the feedback type, your message, the page address, your browser's user-agent string, and your email address only if you enter one. If you join Pro early access, we store your email address and any note you add. This information is stored with our database provider, Supabase, and is used only to reply to you, fix problems, and decide what to build next.",
+      "If you use the feedback form, we store the feedback type, your message, the page address, your browser's user-agent string, and your email address only if you enter one. If you join the Pro waitlist (on the pricing page, in the tool, or through the feedback form), we store your email address and any note you add. This information is stored with our database provider, Supabase, and is used only to reply to you, to email you once when the feature you asked about is ready, to fix problems, and to decide what to build next.",
     ],
   },
   {
