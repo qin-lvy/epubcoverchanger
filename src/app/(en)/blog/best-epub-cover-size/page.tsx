@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { authorPath, authorPerson } from "@/lib/author";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { localizedAlternates } from "@/lib/localized-routes";
 
@@ -81,7 +82,7 @@ const articleSchema = {
   description,
   url: pageUrl,
   dateModified: "2026-11-05",
-  author: { "@type": "Organization", name: "EpubCoverChanger.com", url: "https://epubcoverchanger.com" },
+  author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: "https://epubcoverchanger.com" },
 };
 
@@ -102,7 +103,7 @@ export default function BestEpubCoverSizePage() {
         EPUB cover size for Kindle, Kobo, Apple Books and Google Play
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Last updated: November 2026 · By the EpubCoverChanger.com team
+        Last updated: November 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">

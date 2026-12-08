@@ -24,6 +24,7 @@ const routes = [
   { path: "/es/blog/tamano-portada-epub", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/es/blog/enviar-epub-a-kindle", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" as const },
+  { path: "/author/qin", priority: 0.5, changeFrequency: "monthly" as const },
   { path: "/pricing", priority: 0.6, changeFrequency: "monthly" as const },
   { path: "/contact", priority: 0.4, changeFrequency: "yearly" as const },
   { path: "/privacy", priority: 0.4, changeFrequency: "yearly" as const },

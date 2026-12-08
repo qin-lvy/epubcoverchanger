@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
+import { authorPath } from "@/lib/author";
 import { contactEmail, localizedRoutes, siteUrl } from "@/lib/localized-routes";
 
 export const metadata: Metadata = {
@@ -70,10 +71,22 @@ export default function AboutPage() {
         your device. There is no account to create.
       </p>
       <p className="mt-4 text-lg leading-8 text-gray-600">
-        We started with one job, replacing an EPUB cover without stretching or
-        damaging the image, because the cover is the part readers judge first.
-        We keep the tools narrow on purpose and add one only when readers keep
-        running into the same problem.
+        The site started with one job, replacing an EPUB cover without
+        stretching or damaging the image, because the cover is the part readers
+        judge first. The tools stay narrow on purpose, and a new one is added
+        only when readers keep running into the same problem.
+      </p>
+
+      <h2 className="mt-14 text-2xl font-semibold text-gray-950">Who runs it</h2>
+      <p className="mt-4 leading-8 text-gray-700">
+        EpubCoverChanger.com is made by one person,{" "}
+        <Link href={authorPath} className="text-primary hover:underline">
+          Qin
+        </Link>
+        . Qin builds and maintains both tools, writes every guide (they are also
+        published in Portuguese and Spanish), and reads the messages sent through the contact
+        page. Qin&apos;s author page explains how the guides are researched and
+        what the tools can and cannot do.
       </p>
 
       <h2 className="mt-14 text-2xl font-semibold text-gray-950">What we make</h2>
