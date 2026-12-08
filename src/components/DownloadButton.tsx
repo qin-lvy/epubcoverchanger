@@ -14,6 +14,8 @@ import {
   saveGeneratedEpub,
 } from "@/lib/epub";
 import { captureToolEvent } from "@/lib/analytics";
+import { recordGeneration, shouldShowBatchPrompt } from "@/lib/batch-prompt";
+import BatchInterestCard from "./BatchInterestCard";
 import { useLocale } from "@/lib/i18n";
 import {
   TOOL_FAILURE_EVENT,
@@ -65,11 +67,12 @@ export default function DownloadButton({
   workflowId,
   onError,
 }: DownloadButtonProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedFile, setGeneratedFile] = useState<File | null>(null);
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [batchPromptCount, setBatchPromptCount] = useState<number | null>(null);
 
   useEffect(() => {
     if (!generatedUrl) return;
@@ -115,6 +118,16 @@ export default function DownloadButton({
       captureToolEvent(TOOL_FUNNEL_EVENTS[5], { workflow_id: workflowId });
     }
 
+    try {
+      const generationCount = recordGeneration(window.localStorage);
+      if (locale === "en" &&
+        shouldShowBatchPrompt(window.localStorage, window.sessionStorage, generationCount)) {
+        setBatchPromptCount(generationCount);
+      }
+    } catch {
+      // Storage unavailable: skip the batch prompt, never block the download.
+    }
+
     if (isIosDevice()) {
       setSaveMessage(t("download.ready"));
       return;
@@ -128,6 +141,7 @@ export default function DownloadButton({
     }
   }, [
     coverPath,
+    locale,
     newCoverFile,
     onError,
     originalFileName,
@@ -168,6 +182,7 @@ export default function DownloadButton({
     const showLinkFallbacks = !isIosDevice() || !shareSupported;
 
     return (
+      <>
       <div
         role="status"
         className="mx-auto mt-6 max-w-[560px] rounded-xl border border-green-200 bg-green-50 p-4 text-center"
@@ -225,6 +240,10 @@ export default function DownloadButton({
           {t("download.iphone")}
         </p>
       </div>
+      {batchPromptCount !== null && (
+        <BatchInterestCard generationCount={batchPromptCount} />
+      )}
+      </>
     );
   }
 
