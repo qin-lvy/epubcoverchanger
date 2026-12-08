@@ -77,8 +77,8 @@ export default function AuthorQinPage() {
         <Link href="/" className={link}>
           EpubCoverChanger.com
         </Link>{" "}
-        on my own, and I write every guide on it, in English, Portuguese and
-        Spanish. This site is independent. It is not affiliated with Amazon,
+        on my own, and I write every guide on it. The guides are also published
+        in Portuguese and Spanish. This site is independent. It is not affiliated with Amazon,
         Kobo, Apple or Google.
       </p>
 
@@ -142,7 +142,7 @@ export default function AuthorQinPage() {
           EPUB files in the cover tool, and about a third of those books (35%)
           had no cover at all. That is why several guides deal with adding a
           missing cover, not only replacing one. The statistics never include
-          file names, book titles or anything else from your files.
+          file names, book titles or the contents of your books.
         </p>
       </div>
 

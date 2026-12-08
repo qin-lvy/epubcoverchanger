@@ -83,8 +83,8 @@ export default function AboutPage() {
         <Link href={authorPath} className="text-primary hover:underline">
           Qin
         </Link>
-        . Qin builds and maintains both tools, writes every guide in English,
-        Portuguese and Spanish, and reads the messages sent through the contact
+        . Qin builds and maintains both tools, writes every guide (they are also
+        published in Portuguese and Spanish), and reads the messages sent through the contact
         page. Qin&apos;s author page explains how the guides are researched and
         what the tools can and cannot do.
       </p>
