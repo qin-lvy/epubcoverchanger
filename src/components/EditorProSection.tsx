@@ -49,7 +49,7 @@ export function EditorProSection() {
 
   return (
     <section className="mt-12 rounded-3xl border border-gray-200 bg-gray-50 p-6 md:p-8">
-      <p className="text-sm font-semibold tracking-[0.2em] text-primary uppercase">Coming soon</p>
+      <p className="text-sm font-semibold tracking-[0.2em] text-primary uppercase">In development</p>
       <h2 className="mt-2 text-2xl font-semibold text-gray-950">EPUB Editor Pro</h2>
       <p className="mt-3 leading-8 text-gray-700">
         Editing one book stays free. Pro is for people who look after many books:

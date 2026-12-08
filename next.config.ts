@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
     // Needed because each language has its own root layout.
     globalNotFound: true,
   },
+  async redirects() {
+    // Accounts were never launched; the old placeholder page now points to the tool.
+    return [{ source: "/login", destination: "/", permanent: true }];
+  },
 };
 
 export default nextConfig;

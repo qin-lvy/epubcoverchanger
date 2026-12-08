@@ -22,22 +22,22 @@
   {
     question: "Is it really free?",
     answer:
-      "Yes. Epub Cover Changer is currently free for single EPUB cover changes. You can process one EPUB at a time, up to 100MB, with no watermark and no required account. Future Pro features will focus on batch processing, saved presets, multi-platform exports, and higher workflow limits.",
+      "Yes. Epub Cover Changer is currently free for single EPUB cover changes. You can process one EPUB at a time, up to 100MB, with no watermark and no required account. A paid batch mode for people who change many EPUB covers is in development; single-book changes will stay free.",
   },
   {
     question: "Do I need an account?",
     answer:
-      "No account is required for the current free tool. Login will only make sense when it gives you real value, such as saved presets, Pro early access, optional history, and faster repeat workflows.",
+      "No. The tool works without an account or sign-up. Open the page, add your EPUB and cover, and download the result.",
   },
   {
-    question: "What will Pro include?",
+    question: "Will there be a paid version?",
     answer:
-      "Pro will not sell basic quality, normal downloads, or watermark removal. Those are part of the free core experience. Pro is planned for publish-ready workflows: cover health checks, Kindle and Kobo display risk checks, platform compliance reports, batch EPUB cover replacement, multi-platform export bundles, and saved presets.",
+      "Changing one EPUB cover at a time stays free, with full quality and no watermark. We are developing Pro for people who manage many books: batch cover replacement, saved presets, and multi-platform export. The planned price is $9, one-time, not a subscription.",
   },
   {
-    question: "Why would I join the Pro early access list?",
+    question: "How do I hear when Pro is ready?",
     answer:
-      "Join if you publish or manage EPUB files often and want to be notified when Pro workflows open. We ask for an email only for Pro early access so we can invite you later, ask what workflow matters most, and offer early-user discounts.",
+      "Leave your email on the pricing page. We will email you once when Pro is ready, and we only use the address for that.",
   },
 ];
 
