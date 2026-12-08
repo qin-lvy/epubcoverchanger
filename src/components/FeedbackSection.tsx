@@ -36,7 +36,7 @@ const feedbackOptions = [
     value: "pro",
     title: "Join Pro early access",
     description:
-      "Get notified about publish-ready checks, batch workflows, and early offers.",
+      "Get one email when batch cover mode is ready.",
     icon: Crown,
   },
 ] as const;
@@ -194,7 +194,7 @@ export default function FeedbackSection() {
                 onChange={(event) => setMessage(event.target.value)}
                 placeholder={
                   type === "pro"
-                    ? "What Pro workflow would save you the most time? Batch changes, platform checks, saved presets, or something else?"
+                    ? "How many EPUB covers do you usually change at once?"
                     : "What happened? What would you like improved?"
                 }
                 className="min-h-32 rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"

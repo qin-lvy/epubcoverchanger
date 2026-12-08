@@ -33,7 +33,7 @@ export function EditorProSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: email.trim(),
-          message: "[EPUB Editor Pro] batch editing + pre-publish check",
+          message: "[EPUB Editor Pro] batch editing",
           pageUrl: window.location.href,
           website,
         }),
@@ -52,18 +52,9 @@ export function EditorProSection() {
       <p className="text-sm font-semibold tracking-[0.2em] text-primary uppercase">In development</p>
       <h2 className="mt-2 text-2xl font-semibold text-gray-950">EPUB Editor Pro</h2>
       <p className="mt-3 leading-8 text-gray-700">
-        Editing one book stays free. Pro is for people who look after many books:
+        Editing one book stays free. Pro is for people who look after many
+        books: change the metadata and covers of many EPUB files in one go.
       </p>
-      <ul className="mt-3 list-disc space-y-2 pl-6 leading-8 text-gray-700">
-        <li>
-          <strong>Batch editing:</strong> change the metadata and covers of many
-          EPUB files in one go.
-        </li>
-        <li>
-          <strong>Pre-publish check:</strong> a report on your EPUB against common
-          Amazon KDP and Apple Books requirements, before you upload it.
-        </li>
-      </ul>
 
       {status === "idle" && (
         <button
