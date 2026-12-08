@@ -131,12 +131,6 @@ export default function AuthorQinPage() {
           copy protection, and they refuse files they detect as DRM-protected.
         </p>
         <p>
-          <strong>I do not claim to have tested every reading device.</strong>{" "}
-          When a guide says how a device or app behaves, it is based on that
-          platform&apos;s own documentation and on the reader reports cited at
-          the end of the guide.
-        </p>
-        <p>
           <strong>Anonymous usage statistics decide what I write about.</strong>{" "}
           From October 15 to November 4, 2026, about 900 people opened 4,156
           EPUB files in the cover tool, and about a third of those books (35%)
