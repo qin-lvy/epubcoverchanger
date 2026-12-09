@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "epubcoverchanger",
+  "main": "cf-worker.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "epubcoverchanger"
+    }
+  ],
+  "triggers": {
+    // Same schedule as the old Vercel cron: 03:00 UTC on Mondays and Thursdays.
+    "crons": ["0 3 * * 1,4"]
+  },
+  "observability": {
+    "enabled": true
+  }
+}
