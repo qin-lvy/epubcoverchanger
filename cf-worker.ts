@@ -13,26 +13,56 @@ type Ctx = { waitUntil(p: Promise<unknown>): void };
 
 const PRODUCTION_HOST = "epubcoverchanger.com";
 
-// Every route the build produced (pages, API routes, robots/sitemap), read from the
-// build output so a new page can never be missing from this list.
-const KNOWN_PATHS = new Set<string>(
-  (routesManifest as { staticRoutes: { page: string }[] }).staticRoutes.map((r) => r.page),
-);
+type RoutesManifest = {
+  staticRoutes?: { page: string }[];
+  dynamicRoutes?: unknown[];
+  redirects?: { source: string; internal?: boolean }[];
+  rewrites?: unknown[] | { beforeFiles?: unknown[]; afterFiles?: unknown[]; fallback?: unknown[] };
+};
+
+/**
+ * Paths that Next.js answers with a page or a redirect, read from the build output so a
+ * new page or redirect can never be missing. Returns null (never intercept anything)
+ * if the build has dynamic routes, rewrites, pattern redirects or an unexpected shape,
+ * because then a plain path list can no longer tell which paths exist.
+ */
+function knownPaths(manifest: RoutesManifest): Set<string> | null {
+  try {
+    const rewrites = manifest.rewrites;
+    const rewriteCount = Array.isArray(rewrites)
+      ? rewrites.length
+      : (rewrites?.beforeFiles?.length ?? 0) + (rewrites?.afterFiles?.length ?? 0) + (rewrites?.fallback?.length ?? 0);
+    if (!Array.isArray(manifest.staticRoutes) || (manifest.dynamicRoutes?.length ?? 0) > 0 || rewriteCount > 0) {
+      return null;
+    }
+    const paths = new Set(manifest.staticRoutes.map((r) => r.page));
+    for (const redirect of manifest.redirects ?? []) {
+      if (redirect.internal) continue; // the trailing-slash rule; such paths are never intercepted
+      if (/[:(*+?]/.test(redirect.source)) return null;
+      paths.add(redirect.source);
+    }
+    return paths;
+  } catch {
+    return null;
+  }
+}
+
+const KNOWN_PATHS = knownPaths(routesManifest as RoutesManifest);
 
 /**
  * A request for a path the site does not have would make Next.js render the 404
  * page on every request, which costs far more CPU than a prerendered page. Serve
  * the prerendered 404 page instead: same HTML, same 404 status. Anything that is
- * not plainly an unknown page (API routes, /_next files, redirects such as
- * trailing slashes or /login, encoded paths, non-GET methods) still goes to Next.js
- * unchanged.
+ * not plainly an unknown page (API routes, /_next files, redirects, trailing or
+ * double slashes, encoded paths, non-GET methods) still goes to Next.js unchanged.
  */
 function isUnknownPage(request: Request, url: URL): boolean {
+  if (KNOWN_PATHS === null) return false;
   if (request.method !== "GET" && request.method !== "HEAD") return false;
   const path = url.pathname;
   if (KNOWN_PATHS.has(path)) return false;
   if (path.startsWith("/_next/") || path === "/api" || path.startsWith("/api/")) return false;
-  if (path.endsWith("/") || path.includes("%") || path === "/login") return false;
+  if (path.endsWith("/") || path.includes("//") || path.includes("%")) return false;
   return true;
 }
 
