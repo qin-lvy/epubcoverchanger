@@ -16,19 +16,30 @@ const PRODUCTION_HOST = "epubcoverchanger.com";
  */
 function adjustHeaders(response: Response, host: string): Response {
   const isHtml = (response.headers.get("content-type") ?? "").includes("text/html");
+  // OpenNext marks prerendered responses with s-maxage=1y; never let a shared cache keep them.
+  const sharedCacheable = (response.headers.get("cache-control") ?? "").includes("s-maxage");
   const isProduction = host === PRODUCTION_HOST;
-  if (!isHtml && isProduction) return response;
+  if (!isHtml && !sharedCacheable && isProduction) return response;
 
   const adjusted = new Response(response.body, response);
-  if (isHtml) adjusted.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  if (isHtml || sharedCacheable) {
+    adjusted.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+  }
   if (!isProduction) adjusted.headers.set("X-Robots-Tag", "noindex, nofollow");
   return adjusted;
 }
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
+    const url = new URL(request.url);
+    // www always goes to the bare domain, in code rather than a dashboard rule.
+    if (url.hostname === `www.${PRODUCTION_HOST}`) {
+      url.protocol = "https:";
+      url.hostname = PRODUCTION_HOST;
+      return Response.redirect(url.toString(), 308);
+    }
     const response: Response = await handler.fetch(request, env, ctx);
-    return adjustHeaders(response, new URL(request.url).hostname);
+    return adjustHeaders(response, url.hostname);
   },
 
   async scheduled(_event: unknown, env: Env, ctx: Ctx) {
