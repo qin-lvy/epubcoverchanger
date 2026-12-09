@@ -49,3 +49,8 @@ CLAUDE.md
 docs/
 *.docx
 PRD_*.md
+
+# Cloudflare (OpenNext)
+.open-next
+.dev.vars
+.wrangler
