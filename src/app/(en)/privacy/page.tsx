@@ -61,9 +61,9 @@ const sections = [
     ],
   },
   {
-    title: "Feedback and Pro early access",
+    title: "Feedback and feature requests",
     paragraphs: [
-      "If you use the feedback form, we store the feedback type, your message, the page address, your browser's user-agent string, and your email address only if you enter one. If you join the Pro waitlist (on the pricing page, in the tool, or through the feedback form), we store your email address and any note you add. This information is stored with our database provider, Supabase, and is used only to reply to you, to email you once when the feature you asked about is ready, to fix problems, and to decide what to build next.",
+      "If you use the feedback form, we store the feedback type, your message, the page address, your browser's user-agent string, and your email address only if you enter one. If you ask to hear about batch features (through the feedback form, or earlier on our pricing or editor pages), we store your email address and any note you add. This information is stored with our database provider, Supabase, and is used only to reply to you, to email you once if the feature you asked about is ever offered, to fix problems, and to decide what to build next. Email us to have it deleted.",
     ],
   },
   {
@@ -107,7 +107,7 @@ export default function PrivacyPage() {
       <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-950">
         Privacy Policy
       </h1>
-      <p className="mt-4 text-sm text-gray-500">Last updated: November 12, 2026</p>
+      <p className="mt-4 text-sm text-gray-500">Last updated: December 11, 2026</p>
 
       <div className="mt-10 space-y-8 text-base leading-8 text-gray-700">
         {sections.map((section) => (
