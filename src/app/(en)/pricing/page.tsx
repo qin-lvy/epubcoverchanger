@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Pricing: Free | Epub Cover Changer",
   description:
-    "Epub Cover Changer is free: change an EPUB cover or edit its metadata in your browser, with no account, no watermark, and no upload. See how it compares with calibre and Sigil.",
+    "Epub Cover Changer is free: change an EPUB cover or edit its metadata in your browser. No account, watermark, or upload. Compare with calibre and Sigil.",
   alternates: { canonical: "https://epubcoverchanger.com/pricing" },
 };
 
@@ -21,9 +21,9 @@ const included = [
 const comparison = [
   { label: "Price", us: "Free", calibre: "Free, open source", sigil: "Free, open source" },
   { label: "Install", us: "None, runs in the browser", calibre: "Desktop app", sigil: "Desktop app" },
-  { label: "Works on a phone", us: "Yes", calibre: "No", sigil: "No" },
+  { label: "Works on a phone", us: "Yes, in the phone's browser", calibre: "No", sigil: "No" },
   { label: "Files leave your device", us: "No", calibre: "No", sigil: "No" },
-  { label: "Many books at once", us: "No, one book at a time", calibre: "Yes, bulk metadata editing", sigil: "No, one book at a time" },
+  { label: "Many books at once", us: "No, one book at a time", calibre: "Yes for metadata; a custom cover is set one book at a time", sigil: "No, one book at a time" },
   { label: "Edit the book's HTML and CSS", us: "No", calibre: "Yes, with its book editor", sigil: "Yes" },
 ];
 
