@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
-import { AudiobookSiteLink, EditorProSection } from "@/components/EditorProSection";
+import { AudiobookSiteLink } from "@/components/AudiobookSiteLink";
 import MetadataEditor from "@/components/MetadataEditor";
 
 const pageUrl = "https://epubcoverchanger.com/epub-metadata-editor";
@@ -254,8 +254,6 @@ export default function EpubMetadataEditorPage() {
             M4B audiobooks to MP3, free and in your browser.
           </p>
         </section>
-
-        <EditorProSection />
 
         <section className={body}>
           <h2 className={h2}>FAQ</h2>

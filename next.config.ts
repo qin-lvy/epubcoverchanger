@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
   },
   async redirects() {
-    // Accounts were never launched; the old placeholder page now points to pricing (Pro waitlist).
-    return [{ source: "/login", destination: "/pricing", permanent: true }];
+    // Accounts were never launched; the old placeholder page now points to the free tool.
+    return [{ source: "/login", destination: "/", permanent: true }];
   },
 };
 

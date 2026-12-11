@@ -1,45 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PricingWaitlistForm from "@/components/PricingWaitlistForm";
 
 export const metadata: Metadata = {
-  title: "Pricing | Epub Cover Changer",
+  title: "Pricing: Free | Epub Cover Changer",
   description:
-    "Changing one EPUB cover is free up to 100MB, with no watermark or account. Pro, now in development, adds batch cover replacement for a planned $9 one-time price.",
+    "Epub Cover Changer is free: change an EPUB cover or edit its metadata in your browser. No account, watermark, or upload. Compare with calibre and Sigil.",
   alternates: { canonical: "https://epubcoverchanger.com/pricing" },
 };
 
-const plans = [
-  {
-    name: "Free",
-    price: "$0",
-    note: "For private, single-book cover changes today.",
-    features: [
-      "Change one EPUB cover at a time",
-      "EPUB files up to 100MB",
-      "Private browser-based processing",
-      "Platform-ready cover presets",
-      "Fit and Fill positioning",
-      "No watermark or quality downgrade",
-    ],
-    cta: "Use the free tool",
-    href: "/",
-    highlighted: true,
-  },
-  {
-    name: "Pro",
-    price: "$9",
-    priceNote: "In development · planned price, one-time payment, no subscription",
-    note: "For people who manage many books and change covers in bulk.",
-    features: [
-      "Batch EPUB cover replacement",
-      "Saved presets for repeat workflows",
-      "Multi-platform export",
-    ],
-    cta: null,
-    href: null,
-    highlighted: false,
-  },
+const included = [
+  "Change the cover of one EPUB at a time, as often as you like",
+  "EPUB files up to 100MB",
+  "Files stay in your browser and are never uploaded",
+  "Cover size presets for Kindle, Apple Books, Kobo, and Google Play Books",
+  "Fit and Fill positioning before you save",
+  "No watermark, no quality downgrade, no account",
+  "The EPUB metadata editor (title, author, and other book details)",
+];
+
+const comparison = [
+  { label: "Price", us: "Free", calibre: "Free, open source", sigil: "Free, open source" },
+  { label: "Install", us: "None, runs in the browser", calibre: "Desktop app", sigil: "Desktop app" },
+  { label: "Works on a phone", us: "Yes, in the phone's browser", calibre: "No", sigil: "No" },
+  { label: "Files leave your device", us: "No", calibre: "No", sigil: "No" },
+  { label: "Many books at once", us: "No, one book at a time", calibre: "Yes for metadata; a custom cover is set one book at a time", sigil: "No, one book at a time" },
+  { label: "Edit the book's HTML and CSS", us: "No", calibre: "Yes, with its book editor", sigil: "Yes" },
 ];
 
 export default function PricingPage() {
@@ -50,68 +35,88 @@ export default function PricingPage() {
           Pricing
         </p>
         <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-950 md:text-5xl">
-          Free changes one cover. Pro is for changing many.
+          Everything on Epub Cover Changer is free
         </h1>
         <p className="mt-5 text-lg leading-8 text-gray-600">
-          The core cover changer stays generous: no watermark, no forced account,
-          and no quality downgrade. Paid features should earn their place by
-          saving time for people who manage many books.
+          There is no paid plan, no trial, and no sign-up. The tools run in your
+          browser, so a cover change costs us almost nothing to serve, and that is
+          why there is no limit on how many books you change.
         </p>
       </div>
 
-      <div className="mt-14 grid gap-6 md:grid-cols-2">
-        {plans.map((plan) => (
-          <div
-            key={plan.name}
-            className={`rounded-3xl border p-8 shadow-sm ${
-              plan.highlighted
-                ? "border-primary bg-blue-50"
-                : "border-gray-200 bg-white"
-            }`}
-          >
-            <h2 className="text-2xl font-semibold text-gray-950">{plan.name}</h2>
-            <p className="mt-4 text-4xl font-bold text-gray-950">{plan.price}</p>
-            {"priceNote" in plan && plan.priceNote && (
-              <p className="mt-2 text-sm text-gray-500">{plan.priceNote}</p>
-            )}
-            <p className="mt-3 text-gray-600">{plan.note}</p>
-            <ul className="mt-8 space-y-3 text-gray-700">
-              {plan.features.map((feature) => (
-                <li key={feature} className="flex gap-3">
-                  <span className="mt-1 h-2 w-2 rounded-full bg-primary" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-            {plan.href && plan.cta ? (
-              <Link
-                href={plan.href}
-                className={`mt-8 inline-flex w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold ${
-                  plan.highlighted
-                    ? "bg-primary text-white hover:bg-blue-700"
-                    : "border border-gray-300 text-gray-600"
-                }`}
-              >
-                {plan.cta}
-              </Link>
-            ) : (
-              <PricingWaitlistForm />
-            )}
-          </div>
-        ))}
+      <div className="mt-14 rounded-3xl border border-primary bg-blue-50 p-8 shadow-sm">
+        <h2 className="text-2xl font-semibold text-gray-950">What you get for $0</h2>
+        <ul className="mt-6 space-y-3 text-gray-700">
+          {included.map((item) => (
+            <li key={item} className="flex gap-3">
+              <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/"
+          className="mt-8 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          Change an EPUB cover
+        </Link>
       </div>
 
       <div className="mt-10 rounded-3xl border border-gray-200 bg-white p-8 shadow-sm">
         <h2 className="text-2xl font-semibold text-gray-950">
-          Why Pro is not just more uses
+          How it compares with calibre and Sigil
         </h2>
         <p className="mt-4 leading-7 text-gray-600">
-          The free tool already does the basic job well, one book at a time.
-          Pro is planned for people who look after a whole library: drop in
-          many EPUB files and give them new covers in one go, reuse the same
-          size and fit settings, and export for more than one store. It is not
-          available yet.
+          calibre and Sigil are free desktop programs that can also change an EPUB
+          cover. They do more, but you have to install them. Here is where each one
+          fits.
         </p>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full min-w-[36rem] text-left text-sm text-gray-700">
+            <thead>
+              <tr className="border-b border-gray-200 text-gray-950">
+                <th className="py-3 pr-4 font-semibold"> </th>
+                <th className="py-3 pr-4 font-semibold">Epub Cover Changer</th>
+                <th className="py-3 pr-4 font-semibold">calibre</th>
+                <th className="py-3 font-semibold">Sigil</th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparison.map((row) => (
+                <tr key={row.label} className="border-b border-gray-100">
+                  <th scope="row" className="py-3 pr-4 font-medium text-gray-950">
+                    {row.label}
+                  </th>
+                  <td className="py-3 pr-4">{row.us}</td>
+                  <td className="py-3 pr-4">{row.calibre}</td>
+                  <td className="py-3">{row.sigil}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="mt-10 rounded-3xl border border-gray-200 bg-white p-8 shadow-sm">
+        <h2 className="text-2xl font-semibold text-gray-950">
+          When a desktop tool is the better choice
+        </h2>
+        <div className="mt-4 space-y-4 leading-7 text-gray-600">
+          <p>
+            Use this site when you have one book, or a few, and want the new cover
+            in a minute without installing anything, including on a phone.
+          </p>
+          <p>
+            If you look after hundreds of books, calibre is worth installing: it
+            keeps a library and can edit the metadata of many books at once. Our
+            guide to{" "}
+            <Link href="/blog/change-epub-cover-calibre" className="text-primary hover:underline">
+              changing an EPUB cover in calibre
+            </Link>{" "}
+            walks through it. If you want to edit the book&apos;s own HTML and CSS,
+            Sigil is the better fit.
+          </p>
+        </div>
       </div>
     </section>
   );
