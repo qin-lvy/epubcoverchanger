@@ -238,11 +238,12 @@ export default function EpubCoverNotShowingOnKoboPage() {
           <li>Move that page to the top of the reading order and save.</li>
         </ol>
         <p>
-          You can do the check in step 1 without an editor. Rename a copy of
-          the book from <code className={code}>.epub</code> to{" "}
-          <code className={code}>.zip</code>, open it, and open the{" "}
-          <code className={code}>.opf</code> file (usually{" "}
-          <code className={code}>content.opf</code>). The first{" "}
+          You can do the check in step 1 without an editor. Open the
+          book&apos;s <code className={code}>.opf</code> file as described in{" "}
+          <Link href="/blog/change-epub-cover-calibre" className={link}>
+            how to check that the cover is really in the file
+          </Link>
+          . The first{" "}
           <code className={code}>itemref</code> inside{" "}
           <code className={code}>&lt;spine&gt;</code> is the first page of the
           default reading order

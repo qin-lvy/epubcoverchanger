@@ -42,6 +42,10 @@ const sources: BlogSource[] = [
     label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
     url: "https://www.gutenberg.org/ebooks/78762",
   },
+  {
+    label: "W3C EPUB 3.3: the EPUB 2 meta element and the cover image",
+    url: "https://www.w3.org/TR/epub-33/#sec-opf2-meta",
+  },
 ];
 
 const faqs = [
@@ -176,8 +180,9 @@ export default function KindleCoverNotShowingPage() {
           <code className={code}>cover-image</code> property when the book is
           EPUB 3, and adds the{" "}
           <code className={code}>&lt;meta name=&quot;cover&quot;&gt;</code>{" "}
-          entry for older readers. It runs in your browser, so the book is not
-          uploaded anywhere.
+          entry for older readers
+          <Cite n={7} />. It runs in your browser, so the book is not uploaded
+          anywhere.
         </p>
         <p>
           The full steps are in{" "}
@@ -205,8 +210,12 @@ export default function KindleCoverNotShowingPage() {
           image&apos;s name and id, and both cover entries in{" "}
           <code className={code}>content.opf</code> still pointed at it, so a
           reader that looks for either entry finds the new picture
-          <Cite n={5} />. Once the file is right, the fixes below deal with
-          the Kindle side.
+          <Cite n={5} />
+          <Cite n={7} />. The full before-and-after file list is in our{" "}
+          <Link href="/blog/change-epub-cover-android" className={link}>
+            Android guide
+          </Link>
+          . Once the file is right, the fixes below deal with the Kindle side.
         </p>
       </section>
 
@@ -269,7 +278,9 @@ export default function KindleCoverNotShowingPage() {
           content</strong>. Books calibre sends after that are marked as
           Personal Documents. Covers come back, but Whispersync stops working
           for those books and they appear under Personal Documents
-          <Cite n={2} />.
+          <Cite n={2} />. This setting is for books that calibre converts and
+          sends to the Kindle. If you email the EPUB to your Kindle instead,
+          Fix 2 already covers it.
         </p>
         <p>
           If you re-convert a book you converted before, tick the same option
