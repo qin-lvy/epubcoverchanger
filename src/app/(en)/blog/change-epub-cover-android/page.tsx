@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { siteUrl } from "@/lib/localized-routes";
 
@@ -28,6 +29,10 @@ const sources: BlogSource[] = [
   {
     label: "MDN Web Docs: Navigator.share() (sharing files from a web page)",
     url: "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share",
+  },
+  {
+    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
+    url: "https://www.gutenberg.org/ebooks/78762",
   },
 ];
 
@@ -60,7 +65,8 @@ const articleSchema = {
   headline: "How to change an EPUB cover on Android",
   description,
   url: pageUrl,
-  dateModified: "2026-12-02",
+  datePublished: "2026-12-02",
+  dateModified: "2026-12-14",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
@@ -170,6 +176,27 @@ export default function ChangeEpubCoverAndroidPage() {
           Everything runs in your browser. The book is not uploaded to our
           server.
         </p>
+
+        <h3 className={h3}>What changes inside your book</h3>
+        <p>
+          Only the cover. We ran Van Zorn, a public-domain play from Project
+          Gutenberg
+          <Cite n={4} />, through these steps and compared every file inside
+          the EPUB before and after. Of its 26 files, two changed: the cover
+          image (99,255 bytes before, 164,135 after) and{" "}
+          <code className={code}>content.opf</code>, where the only edit was
+          the book&apos;s last-modified date. The chapters, styles and table of
+          contents came out byte for byte the same.
+        </p>
+        <BlogFigure
+          src="/blog/epub-files-before-after-cover-change.webp"
+          width={1240}
+          height={1012}
+          alt="Table of all 26 files inside the Van Zorn EPUB with their sizes before and after a cover change. 24 files, including mimetype, container.xml, every chapter, the CSS files and the table of contents, have the same bytes. Only OEBPS/cover.jpg and OEBPS/content.opf changed."
+        >
+          Every file in the Van Zorn EPUB, before and after the cover change.
+          Long file-name prefixes are shortened.
+        </BlogFigure>
       </section>
 
       <section className={body}>

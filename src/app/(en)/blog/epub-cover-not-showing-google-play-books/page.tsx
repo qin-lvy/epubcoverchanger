@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { siteUrl } from "@/lib/localized-routes";
 
@@ -28,6 +29,10 @@ const sources: BlogSource[] = [
   {
     label: "bmaupin wiki (archived): Fixing EPUB covers",
     url: "https://bmaupin.github.io/wiki/archive/other/ebooks/fixing-epub-covers.html",
+  },
+  {
+    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
+    url: "https://www.gutenberg.org/ebooks/78762",
   },
 ];
 
@@ -60,7 +65,8 @@ const articleSchema = {
   headline: "EPUB cover not showing in Google Play Books: how to fix it",
   description,
   url: pageUrl,
-  dateModified: "2026-12-03",
+  datePublished: "2026-12-03",
+  dateModified: "2026-12-14",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
@@ -185,6 +191,23 @@ export default function EpubCoverNotShowingGooglePlayBooksPage() {
           Everything runs in your browser. The book is not uploaded to our
           server.
         </p>
+        <BlogFigure
+          src="/blog/van-zorn-cover-before-after.webp"
+          width={1120}
+          height={860}
+          alt="The public-domain book Van Zorn before and after a cover change: a plain beige cover at 1600 by 2560 pixels, and a navy cover with the title, author and a gold border at 1600 by 2400 pixels."
+        >
+          Van Zorn from Project Gutenberg
+          <Cite n={4} />, before and after we changed its cover with
+          EpubCoverChanger.com.
+        </BlogFigure>
+        <p>
+          Only the cover changes. In that test the title, the author and the
+          book&apos;s identifier (<code className={code}>dc:identifier</code>)
+          stayed exactly the same; the only other edit inside the file was its
+          last-modified date. So to an app, the fixed file looks like the same
+          book with a new picture.
+        </p>
       </section>
 
       <section className={body}>
@@ -196,6 +219,11 @@ export default function EpubCoverNotShowingGooglePlayBooksPage() {
           the old copy from your <strong>Uploads</strong> library first.
           Otherwise you will have two copies with the same title and may keep
           opening the one with the blank cover.
+        </p>
+        <p>
+          We saw the same thing in Apple Books on a Mac: with the old and the
+          fixed copy of Van Zorn, importing the second file added another book
+          next to the first instead of replacing it.
         </p>
       </section>
 

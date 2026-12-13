@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { siteUrl } from "@/lib/localized-routes";
 
@@ -37,6 +38,10 @@ const sources: BlogSource[] = [
     label: "W3C EPUB 3.3: the cover-image property",
     url: "https://www.w3.org/TR/epub-33/#sec-cover-image",
   },
+  {
+    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
+    url: "https://www.gutenberg.org/ebooks/78762",
+  },
 ];
 
 const faqs = [
@@ -64,7 +69,8 @@ const articleSchema = {
   headline: "Kindle book cover not showing? Why and how to fix it",
   description,
   url: pageUrl,
-  dateModified: "2026-11-27",
+  datePublished: "2026-11-27",
+  dateModified: "2026-12-14",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
@@ -103,7 +109,7 @@ export default function KindleCoverNotShowingPage() {
         Kindle book cover not showing? Why and how to fix it
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Last updated: November 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
+        Last updated: December 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">
@@ -183,6 +189,24 @@ export default function KindleCoverNotShowingPage() {
             EPUB cover size guide
           </Link>{" "}
           lists image sizes that look sharp on Kindle.
+        </p>
+        <BlogFigure
+          src="/blog/van-zorn-cover-before-after.webp"
+          width={1120}
+          height={860}
+          alt="The public-domain book Van Zorn before and after a cover change: a plain beige cover at 1600 by 2560 pixels, and a navy cover with the title, author and a gold border at 1600 by 2400 pixels."
+        >
+          Van Zorn from Project Gutenberg
+          <Cite n={6} />, before and after we changed its cover with
+          EpubCoverChanger.com.
+        </BlogFigure>
+        <p>
+          In that test the new image went into the file under the old
+          image&apos;s name and id, and both cover entries in{" "}
+          <code className={code}>content.opf</code> still pointed at it, so a
+          reader that looks for either entry finds the new picture
+          <Cite n={5} />. Once the file is right, the fixes below deal with
+          the Kindle side.
         </p>
       </section>
 

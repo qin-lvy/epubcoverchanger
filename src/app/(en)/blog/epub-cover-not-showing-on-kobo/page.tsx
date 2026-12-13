@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { siteUrl } from "@/lib/localized-routes";
 
@@ -37,6 +38,14 @@ const sources: BlogSource[] = [
     label: "W3C EPUB 3.3: the cover-image property",
     url: "https://www.w3.org/TR/epub-33/#sec-cover-image",
   },
+  {
+    label: "W3C EPUB 3.3: the spine element (default reading order)",
+    url: "https://www.w3.org/TR/epub-33/#sec-spine-elem",
+  },
+  {
+    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
+    url: "https://www.gutenberg.org/ebooks/78762",
+  },
 ];
 
 const faqs = [
@@ -64,7 +73,8 @@ const articleSchema = {
   headline: "EPUB cover not showing on Kobo? How to fix it",
   description,
   url: pageUrl,
-  dateModified: "2026-11-26",
+  datePublished: "2026-11-26",
+  dateModified: "2026-12-14",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
@@ -103,7 +113,7 @@ export default function EpubCoverNotShowingOnKoboPage() {
         EPUB cover not showing on Kobo? How to fix it
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Last updated: November 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
+        Last updated: December 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">
@@ -227,6 +237,32 @@ export default function EpubCoverNotShowingOnKoboPage() {
           </li>
           <li>Move that page to the top of the reading order and save.</li>
         </ol>
+        <p>
+          You can do the check in step 1 without an editor. Rename a copy of
+          the book from <code className={code}>.epub</code> to{" "}
+          <code className={code}>.zip</code>, open it, and open the{" "}
+          <code className={code}>.opf</code> file (usually{" "}
+          <code className={code}>content.opf</code>). The first{" "}
+          <code className={code}>itemref</code> inside{" "}
+          <code className={code}>&lt;spine&gt;</code> is the first page of the
+          default reading order
+          <Cite n={6} />. Its <code className={code}>idref</code> matches the{" "}
+          <code className={code}>id</code> of a manifest item, which tells you
+          the file name of that page.
+        </p>
+        <BlogFigure
+          src="/blog/epub-content-opf-cover-markers.webp"
+          width={1560}
+          height={730}
+          alt="content.opf of the public-domain book Van Zorn. Line 65, the first itemref in the spine, is coverpage-wrapper. Line 62 shows that coverpage-wrapper is the file wrap0000.xhtml. Lines 20 and 24 mark 8975952839306949296_cover.jpg as the cover image."
+        >
+          A book that already starts with its cover: in Van Zorn from Project
+          Gutenberg
+          <Cite n={7} />, line 65 puts <code className={code}>coverpage-wrapper</code>{" "}
+          first, and line 62 shows that it is{" "}
+          <code className={code}>wrap0000.xhtml</code>, a page that holds only
+          the cover image.
+        </BlogFigure>
         <p>
           Our tool changes the cover image but does not reorder the pages of
           the book, so use an editor for this step.
