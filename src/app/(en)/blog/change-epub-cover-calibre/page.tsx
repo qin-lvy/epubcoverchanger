@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { siteUrl } from "@/lib/localized-routes";
 
@@ -45,6 +46,18 @@ const sources: BlogSource[] = [
     label: "W3C EPUB 3.3: the cover-image property",
     url: "https://www.w3.org/TR/epub-33/#sec-cover-image",
   },
+  {
+    label: "W3C EPUB 3.3: the container file (META-INF/container.xml)",
+    url: "https://www.w3.org/TR/epub-33/#sec-container-metainf-container.xml",
+  },
+  {
+    label: "W3C EPUB 3.3: the EPUB 2 meta element and the cover image",
+    url: "https://www.w3.org/TR/epub-33/#sec-opf2-meta",
+  },
+  {
+    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
+    url: "https://www.gutenberg.org/ebooks/78762",
+  },
 ];
 
 const faqs = [
@@ -76,7 +89,8 @@ const articleSchema = {
   headline: "How to change an EPUB cover in calibre",
   description,
   url: pageUrl,
-  dateModified: "2026-12-01",
+  datePublished: "2026-12-01",
+  dateModified: "2026-12-14",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
@@ -239,6 +253,63 @@ export default function ChangeEpubCoverCalibrePage() {
           the <code className={code}>cover-image</code> property
           <Cite n={7} />. Readers that do not find that flag may show a blank
           or generic cover.
+        </p>
+      </section>
+
+      <section className={body}>
+        <h2 className={h2}>How to check that the cover is really in the file</h2>
+        <p>
+          You can confirm the result yourself after Polish books or Edit book,
+          without installing anything else. An EPUB is a ZIP archive with a
+          fixed layout inside:
+        </p>
+        <ol className="list-decimal space-y-3 pl-6">
+          <li>
+            Make a copy of the saved EPUB and rename the copy from{" "}
+            <code className={code}>.epub</code> to{" "}
+            <code className={code}>.zip</code>. Open it.
+          </li>
+          <li>
+            Open <code className={code}>META-INF/container.xml</code>. Its{" "}
+            <code className={code}>rootfile</code> line names the package
+            file, usually <code className={code}>content.opf</code>
+            <Cite n={8} />.
+          </li>
+          <li>
+            Open that <code className={code}>.opf</code> file in a text editor
+            and search for <code className={code}>cover</code>.
+          </li>
+          <li>
+            Look for two entries that point at the same image: a manifest item
+            with <code className={code}>properties=&quot;cover-image&quot;</code>{" "}
+            for EPUB 3 readers
+            <Cite n={7} />, and a{" "}
+            <code className={code}>&lt;meta name=&quot;cover&quot;&gt;</code>{" "}
+            whose <code className={code}>content</code> is that item&apos;s id,
+            for EPUB 2 readers
+            <Cite n={9} />.
+          </li>
+          <li>
+            Check that the item&apos;s <code className={code}>href</code> is
+            your new image, then open that image file to be sure.
+          </li>
+        </ol>
+        <BlogFigure
+          src="/blog/epub-content-opf-cover-markers.webp"
+          width={1560}
+          height={730}
+          alt="content.opf of the public-domain book Van Zorn after a cover change. Line 20 is a meta tag named cover pointing to id-4478122020105547229. Line 24 is the manifest item 8975952839306949296_cover.jpg with that id and the cover-image property. Line 62 declares the cover page wrap0000.xhtml and line 65 lists it first in the spine."
+        >
+          The cover entries in a real EPUB: Van Zorn from Project Gutenberg
+          <Cite n={10} />, after we changed its cover with EpubCoverChanger.com.
+        </BlogFigure>
+        <p>
+          In that book both entries were already there, so changing the cover
+          only replaced the image file they point to; the id and file name
+          stayed the same. If the entries in your file still point at the old
+          image, run Polish books again with{" "}
+          <strong>Update the cover in the book files</strong> ticked, then save
+          the book to disk again.
         </p>
       </section>
 

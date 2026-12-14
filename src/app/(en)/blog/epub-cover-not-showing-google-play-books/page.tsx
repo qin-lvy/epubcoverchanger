@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { siteUrl } from "@/lib/localized-routes";
 
@@ -28,6 +29,14 @@ const sources: BlogSource[] = [
   {
     label: "bmaupin wiki (archived): Fixing EPUB covers",
     url: "https://bmaupin.github.io/wiki/archive/other/ebooks/fixing-epub-covers.html",
+  },
+  {
+    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
+    url: "https://www.gutenberg.org/ebooks/78762",
+  },
+  {
+    label: "W3C EPUB 3.3: the EPUB 2 meta element and the cover image",
+    url: "https://www.w3.org/TR/epub-33/#sec-opf2-meta",
   },
 ];
 
@@ -60,7 +69,8 @@ const articleSchema = {
   headline: "EPUB cover not showing in Google Play Books: how to fix it",
   description,
   url: pageUrl,
-  dateModified: "2026-12-03",
+  datePublished: "2026-12-03",
+  dateModified: "2026-12-14",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
@@ -171,19 +181,42 @@ export default function EpubCoverNotShowingGooglePlayBooksPage() {
           <li>Choose your EPUB.</li>
           <li>
             Choose the cover image you want: JPG, PNG or WebP. A tall 2:3
-            image looks best in the Play Books library grid.
+            image looks best in the Play Books library grid. If the book will
+            also go to an e-reader, JPG is the safest choice.
           </li>
           <li>
             Download the updated EPUB. The tool writes the image into the book
             and adds both the EPUB 3{" "}
             <code className={code}>cover-image</code> property and the older{" "}
             <code className={code}>&lt;meta name=&quot;cover&quot;&gt;</code>{" "}
-            entry, so readers that look for either one find it.
+            entry, so readers that look for either one find it
+            <Cite n={2} />
+            <Cite n={5} />.
           </li>
         </ol>
         <p>
           Everything runs in your browser. The book is not uploaded to our
           server.
+        </p>
+        <BlogFigure
+          src="/blog/van-zorn-cover-before-after.webp"
+          width={1120}
+          height={860}
+          alt="The public-domain book Van Zorn before and after a cover change: a plain beige cover at 1600 by 2560 pixels, and a navy cover with the title, author and a gold border at 1600 by 2400 pixels."
+        >
+          Van Zorn from Project Gutenberg
+          <Cite n={4} />, before and after we changed its cover with
+          EpubCoverChanger.com.
+        </BlogFigure>
+        <p>
+          To Play Books, the fixed file is still the same book. In the Van
+          Zorn test the title, the author and the book&apos;s identifier (
+          <code className={code}>dc:identifier</code>) were untouched; besides
+          the picture, only the file&apos;s last-modified date moved. Our{" "}
+          <Link href="/blog/change-epub-cover-android" className={link}>
+            Android guide
+          </Link>{" "}
+          lists every file inside the book before and after.
         </p>
       </section>
 
@@ -196,6 +229,11 @@ export default function EpubCoverNotShowingGooglePlayBooksPage() {
           the old copy from your <strong>Uploads</strong> library first.
           Otherwise you will have two copies with the same title and may keep
           opening the one with the blank cover.
+        </p>
+        <p>
+          We saw the same thing in Apple Books on a Mac: with the old and the
+          fixed copy of Van Zorn, importing the second file added another book
+          next to the first instead of replacing it.
         </p>
       </section>
 
@@ -280,7 +318,8 @@ export default function EpubCoverNotShowingGooglePlayBooksPage() {
           </li>
           <li>
             <strong>You uploaded the original file.</strong> The updated EPUB
-            has a new file name. Make sure you picked the newest download.
+            has <code className={code}>-new-cover</code> at the end of its file
+            name. Make sure you picked that one.
           </li>
           <li>
             <strong>The image itself is the problem.</strong> Use a normal JPG
