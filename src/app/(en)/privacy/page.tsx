@@ -67,6 +67,13 @@ const sections = [
     ],
   },
   {
+    title: "Payments for batch mode",
+    paragraphs: [
+      "Batch mode is sold through Dodo Payments, which acts as the merchant of record. When you pay, you enter your name, email address and card details on Dodo's checkout page, not on ours, and Dodo handles them under its own privacy policy. We never see your card details. Dodo emails you a license key and tells us the purchase happened.",
+      "When you enter a license key on the batch page, the key is sent to our server, which asks Dodo whether it is valid and passes the answer back. We do not store the key on our server. Your browser keeps it in its local storage so batch mode stays unlocked, and also keeps a count of the free batch books you have used; clearing this site's data removes both.",
+    ],
+  },
+  {
     title: "Email",
     paragraphs: [
       `Messages sent to ${contactEmail} are forwarded through Cloudflare to a Gmail inbox that we read. We keep emails only as long as we need them to help you, and we don't add you to any mailing list.`,
@@ -93,7 +100,7 @@ const sections = [
   {
     title: "Changes",
     paragraphs: [
-      "If we add accounts or payments, we will update this policy before those features go live. The date at the top shows the latest version.",
+      "If we add accounts or other payments, we will update this policy before those features go live. The date at the top shows the latest version.",
     ],
   },
 ];

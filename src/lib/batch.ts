@@ -1,0 +1,93 @@
+// Pure helpers for the batch cover page (/batch): pairing books with cover
+// images by file name, the free allowance, and reading the checkout return.
+
+/** Books a browser can change in batch mode before it has to unlock. */
+export const FREE_BATCH_BOOKS = 3;
+/** Books handled in one run; keeps memory use sane on phones. */
+export const MAX_BATCH_BOOKS = 200;
+
+export const BATCH_USED_KEY = "ecc_batch_books_used";
+export const BATCH_LICENSE_KEY = "ecc_batch_license";
+
+/**
+ * Reduces a file name to the part that identifies the book, so that
+ * "The Hobbit.epub" pairs with "the-hobbit_cover.JPG".
+ */
+export function pairingKey(fileName: string): string {
+  return fileName
+    .replace(/\.[^./\\]+$/, "")
+    .toLowerCase()
+    .replace(/(?:[\s._-]*\(|[\s._-]+)(?:front[\s._-]*)?cover\)?$/, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/**
+ * Pairs each book with the image whose name matches it. Returns, per book,
+ * the index of its image or null. Each image is used at most once. If there
+ * is exactly one book and one image they are paired whatever their names.
+ */
+export function pairByFileName(bookNames: string[], imageNames: string[]): (number | null)[] {
+  if (bookNames.length === 1 && imageNames.length === 1) return [0];
+
+  const imagesByKey = new Map<string, number[]>();
+  imageNames.forEach((name, index) => {
+    const key = pairingKey(name);
+    if (!key) return;
+    imagesByKey.set(key, [...(imagesByKey.get(key) ?? []), index]);
+  });
+
+  const used = new Set<number>();
+  return bookNames.map((name) => {
+    const key = pairingKey(name);
+    const candidates = key ? imagesByKey.get(key) ?? [] : [];
+    const match = candidates.find((index) => !used.has(index));
+    if (match === undefined) return null;
+    used.add(match);
+    return match;
+  });
+}
+
+/** How many of `wanted` books this run may change. */
+export function allowedBooks(wanted: number, usedFree: number, unlocked: boolean): number {
+  if (unlocked) return Math.min(wanted, MAX_BATCH_BOOKS);
+  return Math.max(0, Math.min(wanted, FREE_BATCH_BOOKS - Math.max(0, usedFree)));
+}
+
+/** Reads a stored counter, treating anything odd as zero. */
+export function parseUsedCount(raw: string | null): number {
+  const value = Number.parseInt(raw ?? "", 10);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+/** A license key as typed or pasted: trimmed, at most 200 characters, no spaces inside. */
+export function cleanLicenseKey(raw: string): string {
+  return raw.trim().replace(/\s+/g, "").slice(0, 200);
+}
+
+export type CheckoutReturn = { licenseKey: string } | null;
+
+/**
+ * Reads the parameters the payment page adds when it sends the buyer back:
+ * ?payment_id=…&status=succeeded&license_key=… . Only a succeeded payment with
+ * a key counts; with several keys the first one is used.
+ */
+export function readCheckoutReturn(search: string): CheckoutReturn {
+  const params = new URLSearchParams(search);
+  if (params.get("status") !== "succeeded") return null;
+  const first = (params.get("license_key") ?? "").split(",")[0];
+  const licenseKey = cleanLicenseKey(first);
+  return licenseKey ? { licenseKey } : null;
+}
+
+/** Gives every file in the zip a different name: "Book.epub", "Book (2).epub", … */
+export function uniqueName(name: string, taken: Set<string>): string {
+  let candidate = name;
+  const dot = name.lastIndexOf(".");
+  const base = dot > 0 ? name.slice(0, dot) : name;
+  const extension = dot > 0 ? name.slice(dot) : "";
+  for (let i = 2; taken.has(candidate.toLowerCase()); i += 1) {
+    candidate = `${base} (${i})${extension}`;
+  }
+  taken.add(candidate.toLowerCase());
+  return candidate;
+}
