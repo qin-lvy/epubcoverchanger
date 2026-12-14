@@ -479,12 +479,12 @@ export default function BatchCoverTool() {
               const image = images.find((i) => i.id === book.imageId);
               return (
                 <li key={book.id} className="flex items-start gap-2 p-3 sm:items-center sm:gap-3">
-                  <div className="h-14 w-10 shrink-0 overflow-hidden rounded bg-gray-100 sm:h-16 sm:w-11">
+                  <div className="h-12 w-8 shrink-0 overflow-hidden rounded bg-gray-100 sm:h-16 sm:w-11">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {book.coverUrl && <img src={book.coverUrl} alt="Current cover" className="h-full w-full object-cover" />}
                   </div>
-                  <span className="self-center text-gray-400" aria-hidden>→</span>
-                  <div className="h-14 w-10 shrink-0 sm:h-16 sm:w-11 overflow-hidden rounded bg-gray-100">
+                  <span className="hidden self-center text-gray-400 sm:inline" aria-hidden>→</span>
+                  <div className="h-12 w-8 shrink-0 sm:h-16 sm:w-11 overflow-hidden rounded bg-gray-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {image && <img src={image.url} alt="New cover" className="h-full w-full object-cover" />}
                   </div>
@@ -547,7 +547,7 @@ export default function BatchCoverTool() {
             })}
           </ul>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="text-sm text-gray-700">
               Screen size for every book
               <select
