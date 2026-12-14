@@ -68,7 +68,7 @@ const faqs = [
   {
     question: "What if I change browsers or lose the key?",
     answer:
-      "The key comes by email from Dodo Payments, our payment provider. Enter it under “Already paid? Enter your key” in any browser. If you lose the email, Dodo can send it again to the address you paid with.",
+      "The key comes by email from Dodo Payments, our payment provider. Enter it under “Already paid? Enter your key” in any browser. If you lose the email, use “Find it with your purchase email” on this page: Dodo sends a sign-in link to the address you paid with, and your key is listed there.",
   },
   {
     question: "Can I get a refund?",
@@ -152,8 +152,8 @@ export default function BatchPage() {
         <h2 className="text-2xl font-semibold text-gray-950">Why not just use calibre?</h2>
         <p className="mt-4 leading-7 text-gray-700">
           calibre is free and excellent for managing a library, and its bulk metadata editor changes many books at
-          once. But a different custom image for each book is still set one book at a time, and the new cover is only
-          written into the EPUB file itself when you save or convert the book. Batch mode is for the job in between:
+          once. But a different custom image for each book is still set one book at a time, and to get the new cover
+          into the EPUB file itself you still have to embed or export the book. Batch mode is for the job in between:
           you already have the images, and you want each EPUB file to carry its own new cover, without installing
           anything. It works in a phone browser too.
         </p>
