@@ -1,4 +1,5 @@
 ﻿import {
+  getLandingSource,
   isProductionHost,
   sanitizeToolProperties,
   type ToolEvent,
@@ -83,8 +84,20 @@ export function captureEvent(
   });
 }
 
+// document.referrer keeps the first page's referrer during in-app navigation, so the source is sent once per page load.
+let landingSourceSent = false;
+
 export function capturePageView(path: string) {
-  captureEvent("$pageview", { path });
+  const properties: AnalyticsProperties = { path };
+
+  if (typeof window !== "undefined" && !landingSourceSent) {
+    landingSourceSent = true;
+    const { referringDomain, utmSource } = getLandingSource(document.referrer, window.location.search, window.location.hostname);
+    properties.$referring_domain = referringDomain;
+    properties.utm_source = utmSource;
+  }
+
+  captureEvent("$pageview", properties);
 }
 
 export function captureToolEvent(

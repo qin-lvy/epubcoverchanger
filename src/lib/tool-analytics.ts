@@ -69,3 +69,29 @@ export function createWorkflowId(): string {
 
   return `workflow_${Date.now()}_${Math.random().toString(16).slice(2)}`;
 }
+
+export type LandingSource = {
+  referringDomain?: string;
+  utmSource?: string;
+};
+
+/**
+ * Where a visit came from: the linking site's domain (never its full URL) and the
+ * utm_source tag. Links from our own pages are not a source.
+ */
+export function getLandingSource(referrer: string, search: string, ownHostname: string): LandingSource {
+  const source: LandingSource = {};
+  const bareHost = (host: string) => host.toLowerCase().replace(/^www\./, "");
+
+  try {
+    const host = new URL(referrer).hostname;
+    if (host && bareHost(host) !== bareHost(ownHostname)) source.referringDomain = host.toLowerCase();
+  } catch {
+    // No referrer (typed URL, bookmark, app) or one we cannot parse.
+  }
+
+  const utmSource = new URLSearchParams(search).get("utm_source")?.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 64);
+  if (utmSource) source.utmSource = utmSource;
+
+  return source;
+}

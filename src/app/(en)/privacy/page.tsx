@@ -26,7 +26,7 @@ const sections = [
   {
     title: "Anonymous usage statistics",
     paragraphs: [
-      "On epubcoverchanger.com we use PostHog, an analytics service based in the United States, to count page views and tool steps such as \"EPUB opened\", \"cover prepared\", \"EPUB saved\", or \"failed: file too large\". Each event includes the page path, a device category (desktop, mobile, or tablet), and a random ID. When a cover image fails to load, the event also records the image format read from the file header, whether the file could be read, a rough size range, and whether the device runs iOS, Android, or something else, so we can fix the problem.",
+      "On epubcoverchanger.com we use PostHog, an analytics service based in the United States, to count page views and tool steps such as \"EPUB opened\", \"cover prepared\", \"EPUB saved\", or \"failed: file too large\". Each event includes the page path, a device category (desktop, mobile, or tablet), and a random ID. The first page view of a visit also records the name of the website that linked you here (for example google.com, never the full address of the page) and the utm_source tag if the link had one. When a cover image fails to load, the event also records the image format read from the file header, whether the file could be read, a rough size range, and whether the device runs iOS, Android, or something else, so we can fix the problem.",
       "That random ID is created in your browser and saved in its local storage so repeat visits can be counted. It is not linked to your name or email. As with any web request, PostHog receives your IP address and browser details when an event is sent. You can clear the ID at any time by clearing this site's data in your browser.",
     ],
   },
@@ -107,7 +107,7 @@ export default function PrivacyPage() {
       <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-950">
         Privacy Policy
       </h1>
-      <p className="mt-4 text-sm text-gray-500">Last updated: December 11, 2026</p>
+      <p className="mt-4 text-sm text-gray-500">Last updated: December 14, 2026</p>
 
       <div className="mt-10 space-y-8 text-base leading-8 text-gray-700">
         {sections.map((section) => (
