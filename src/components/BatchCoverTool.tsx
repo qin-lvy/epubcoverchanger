@@ -608,6 +608,7 @@ export default function BatchCoverTool() {
                 : canRunNow < readyBooks.length
                   ? `${freeLeft} free book${freeLeft === 1 ? "" : "s"} left in this browser; unlock to do them all.`
                   : `${freeLeft} of ${FREE_BATCH_BOOKS} free books left in this browser.`}
+              {unpairedCount > 0 && " Books without an image are left out of the zip."}
             </span>
           </div>
         </div>
@@ -637,6 +638,10 @@ export default function BatchCoverTool() {
               <span className="text-sm text-gray-600">Checkout is not available yet.</span>
             )}
           </div>
+          <p className="mt-3 text-xs leading-5 text-gray-600">
+            7-day refund if it does not work for your books. Paid through Dodo Payments; your card statement shows a
+            name starting with DODOPAY. The key is emailed to you and works in any browser.
+          </p>
         </div>
       )}
 

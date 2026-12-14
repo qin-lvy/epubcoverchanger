@@ -13,7 +13,7 @@ const sections = [
   {
     title: "The short version",
     paragraphs: [
-      "Your EPUB files and cover images are processed in your browser and are not uploaded to our servers. We use anonymous analytics to see which pages and tool steps work. We only receive personal information, such as an email address, if you choose to send it to us. We do not sell personal data. We use, or will use, Google AdSense to show ads.",
+      "Your EPUB files and cover images are processed in your browser and are not uploaded to our servers. We use anonymous analytics to see which pages and tool steps work. We only receive personal information, such as an email address, if you choose to send it to us or buy batch mode. We do not sell personal data. We use, or will use, Google AdSense to show ads.",
     ],
   },
   {
@@ -69,7 +69,7 @@ const sections = [
   {
     title: "Payments for batch mode",
     paragraphs: [
-      "Batch mode is sold through Dodo Payments, which acts as the merchant of record. When you pay, you enter your name, email address and card details on Dodo's checkout page, not on ours, and Dodo handles them under its own privacy policy. We never see your card details. Dodo emails you a license key and tells us the purchase happened.",
+      "Batch mode is sold through Dodo Payments, which acts as the merchant of record. When you pay, you enter your name, email address and card details on Dodo's checkout page, not on ours, and Dodo handles them under its own privacy policy. We never see your card details. Dodo emails you a license key and shares the order with us: your name, email address, country, the amount, and the license key. We use these only to answer questions about your purchase and to handle refunds, and they stay in Dodo's dashboard. Your card statement shows a name starting with DODOPAY.",
       "When you enter a license key on the batch page, the key is sent to our server, which asks Dodo whether it is valid and passes the answer back. We do not store the key on our server. Your browser keeps it in its local storage so batch mode stays unlocked, and also keeps a count of the free batch books you have used; clearing this site's data removes both.",
     ],
   },
