@@ -91,3 +91,19 @@ export function uniqueName(name: string, taken: Set<string>): string {
   taken.add(candidate.toLowerCase());
   return candidate;
 }
+
+/** Page the payment provider sends the buyer back to; it reads the key from the address. */
+export const BATCH_RETURN_URL = "https://epubcoverchanger.com/batch";
+
+/**
+ * The checkout link for one batch-mode license, or "" while no checkout
+ * address is configured (the buy buttons then stay disabled).
+ */
+export function checkoutHref(base: string | undefined, returnUrl: string = BATCH_RETURN_URL): string {
+  const clean = (base ?? "").trim();
+  if (!/^https:\/\//.test(clean)) return "";
+  const url = new URL(clean);
+  url.searchParams.set("quantity", "1");
+  url.searchParams.set("redirect_url", returnUrl);
+  return url.toString();
+}

@@ -74,3 +74,16 @@ test("zip entry names never collide", () => {
   assert.equal(uniqueName("book.epub", taken), "book (2).epub");
   assert.equal(uniqueName("Book.epub", taken), "Book (3).epub");
 });
+
+test("checkout link carries quantity and the return page", async () => {
+  const { checkoutHref } = await import("../src/lib/batch.ts");
+  assert.equal(checkoutHref(undefined), "");
+  assert.equal(checkoutHref("  "), "");
+  assert.equal(checkoutHref("http://insecure.example/buy"), "");
+  const href = new URL(checkoutHref("https://checkout.dodopayments.com/buy/pdt_123"));
+  assert.equal(href.pathname, "/buy/pdt_123");
+  assert.equal(href.searchParams.get("quantity"), "1");
+  assert.equal(href.searchParams.get("redirect_url"), "https://epubcoverchanger.com/batch");
+  const kept = new URL(checkoutHref("https://checkout.dodopayments.com/buy/pdt_123?showDiscounts=false"));
+  assert.equal(kept.searchParams.get("showDiscounts"), "false");
+});

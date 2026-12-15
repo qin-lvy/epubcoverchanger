@@ -8,6 +8,7 @@ import {
   allowedBooks,
   BATCH_LICENSE_KEY,
   BATCH_USED_KEY,
+  checkoutHref,
   cleanLicenseKey,
   FREE_BATCH_BOOKS,
   MAX_BATCH_BOOKS,
@@ -124,7 +125,7 @@ export default function BatchCoverTool() {
   const imageInputId = useId();
   const licenseInputId = useId();
 
-  const checkoutBase = process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL ?? "";
+  const checkoutBase = process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL;
   const portalUrl = process.env.NEXT_PUBLIC_DODO_PORTAL_URL ?? "";
 
   const unlock = useCallback(async (rawKey: string, via: "return" | "manual") => {
@@ -161,6 +162,27 @@ export default function BatchCoverTool() {
     // Checked after this render, not inside it.
     if (returned) void Promise.resolve().then(() => unlock(returned.licenseKey, "return"));
   }, [unlock]);
+
+  // "Already paid?" links elsewhere on the page point at #license: open the key form.
+  const licenseDetails = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const showKeyForm = () => {
+      const details = licenseDetails.current;
+      if (!details) return;
+      details.open = true;
+      // Centre it so the fixed header never covers the key box.
+      details.scrollIntoView({ block: "center" });
+    };
+    if (window.location.hash === "#license") showKeyForm();
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.('a[href="#license"]');
+      if (!link) return;
+      event.preventDefault();
+      showKeyForm();
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   // Free object URLs when the page goes away.
   const urls = useRef<string[]>([]);
@@ -367,9 +389,7 @@ export default function BatchCoverTool() {
     );
   }, [background, books, fitMode, images, license, sizeId, usedFree]);
 
-  const checkoutUrl = checkoutBase
-    ? `${checkoutBase}${checkoutBase.includes("?") ? "&" : "?"}quantity=1&redirect_url=${encodeURIComponent("https://epubcoverchanger.com/batch")}`
-    : "";
+  const checkoutUrl = checkoutHref(checkoutBase);
   const freeLeft = Math.max(0, FREE_BATCH_BOOKS - usedFree);
   const unpairedCount = books.filter((b) => !b.imageId && b.status !== "error").length;
 
@@ -645,7 +665,7 @@ export default function BatchCoverTool() {
         </div>
       )}
 
-      <details className="mt-6 text-sm text-gray-700">
+      <details id="license" ref={licenseDetails} className="mt-6 scroll-mt-24 text-sm text-gray-700">
         <summary className="cursor-pointer font-medium">Already paid? Enter your key</summary>
         <form
           className="mt-3 flex flex-wrap items-center gap-2"
