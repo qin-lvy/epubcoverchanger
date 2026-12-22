@@ -389,7 +389,7 @@ export default function BatchCoverTool() {
     );
   }, [background, books, fitMode, images, license, sizeId, usedFree]);
 
-  const checkoutUrl = checkoutHref(checkoutBase);
+  const checkoutUrl = checkoutHref(checkoutBase, process.env.NEXT_PUBLIC_BATCH_RETURN_URL);
   const freeLeft = Math.max(0, FREE_BATCH_BOOKS - usedFree);
   const unpairedCount = books.filter((b) => !b.imageId && b.status !== "error").length;
 

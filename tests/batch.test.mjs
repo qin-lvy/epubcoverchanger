@@ -86,4 +86,8 @@ test("checkout link carries quantity and the return page", async () => {
   assert.equal(href.searchParams.get("redirect_url"), "https://epubcoverchanger.com/batch");
   const kept = new URL(checkoutHref("https://checkout.dodopayments.com/buy/pdt_123?showDiscounts=false"));
   assert.equal(kept.searchParams.get("showDiscounts"), "false");
+  const local = new URL(checkoutHref("https://checkout.dodopayments.com/buy/pdt_123", "http://localhost:3123/batch"));
+  assert.equal(local.searchParams.get("redirect_url"), "http://localhost:3123/batch");
+  const blank = new URL(checkoutHref("https://checkout.dodopayments.com/buy/pdt_123", "  "));
+  assert.equal(blank.searchParams.get("redirect_url"), "https://epubcoverchanger.com/batch");
 });

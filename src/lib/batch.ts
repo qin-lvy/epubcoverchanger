@@ -97,13 +97,15 @@ export const BATCH_RETURN_URL = "https://epubcoverchanger.com/batch";
 
 /**
  * The checkout link for one batch-mode license, or "" while no checkout
- * address is configured (the buy buttons then stay disabled).
+ * address is configured (the buy buttons then stay disabled). `returnUrl`
+ * overrides the return page for local testing (NEXT_PUBLIC_BATCH_RETURN_URL);
+ * left empty, buyers come back to the live /batch page.
  */
-export function checkoutHref(base: string | undefined, returnUrl: string = BATCH_RETURN_URL): string {
+export function checkoutHref(base: string | undefined, returnUrl?: string): string {
   const clean = (base ?? "").trim();
   if (!/^https:\/\//.test(clean)) return "";
   const url = new URL(clean);
   url.searchParams.set("quantity", "1");
-  url.searchParams.set("redirect_url", returnUrl);
+  url.searchParams.set("redirect_url", returnUrl?.trim() || BATCH_RETURN_URL);
   return url.toString();
 }

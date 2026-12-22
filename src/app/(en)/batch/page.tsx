@@ -99,7 +99,7 @@ const faqs: { question: string; answer: ReactNode }[] = [
 ];
 
 export default function BatchPage() {
-  const buyHref = checkoutHref(process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL);
+  const buyHref = checkoutHref(process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL, process.env.NEXT_PUBLIC_BATCH_RETURN_URL);
 
   return (
     <div className="px-6 pb-20 pt-14 md:pt-20">
