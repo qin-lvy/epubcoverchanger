@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { cleanLicenseKey, licenseVerdict } from "@/lib/batch";
 
 // Checks a batch license key with Dodo Payments. Dodo's validate endpoint needs no
@@ -18,7 +17,7 @@ export async function POST(request: Request) {
     // Treated as a missing key below.
   }
   if (!licenseKey) {
-    return NextResponse.json({ valid: false, reason: "missing" }, { status: 400 });
+    return Response.json({ valid: false, reason: "missing" }, { status: 400 });
   }
 
   const apiBase = (process.env.DODO_LICENSE_API_BASE || DEFAULT_API_BASE).replace(/\/$/, "");
@@ -33,11 +32,11 @@ export async function POST(request: Request) {
         signal: AbortSignal.timeout(6000),
       });
       const verdict = licenseVerdict(response.status, await response.json().catch(() => null));
-      if (verdict === "valid") return NextResponse.json({ valid: true });
-      if (verdict === "invalid") return NextResponse.json({ valid: false, reason: "invalid" });
+      if (verdict === "valid") return Response.json({ valid: true });
+      if (verdict === "invalid") return Response.json({ valid: false, reason: "invalid" });
     } catch {
       // Network trouble or a timeout: try again, then report it as unavailable.
     }
   }
-  return NextResponse.json({ valid: false, reason: "unavailable" }, { status: 502 });
+  return Response.json({ valid: false, reason: "unavailable" }, { status: 502 });
 }
