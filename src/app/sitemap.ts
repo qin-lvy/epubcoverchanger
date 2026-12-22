@@ -31,6 +31,9 @@ const routes = [
   { path: "/terms", priority: 0.4, changeFrequency: "yearly" as const },
 ];
 
+// Needed for the static export that Cloudflare serves; it was already static.
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({
     url: `${baseUrl}${route.path}`,
