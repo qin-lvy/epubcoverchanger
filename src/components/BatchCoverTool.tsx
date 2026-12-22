@@ -105,7 +105,11 @@ async function askLicense(url: string, body: object, timeoutMs: number): Promise
  */
 async function checkLicense(licenseKey: string): Promise<LicenseVerdict> {
   const direct = await askLicense(`${DODO_API_BASE}/licenses/validate`, { license_key: licenseKey }, 8000);
-  return direct === "unavailable" ? askLicense("/api/batch/license", { licenseKey }, 20000) : direct;
+  if (direct !== "unavailable") return direct;
+  const viaServer = await askLicense("/api/batch/license", { licenseKey }, 20000);
+  // Many of these would mean Dodo limits or blocks checks from browsers.
+  captureEvent("batch_license_fallback", { result: viaServer });
+  return viaServer;
 }
 
 async function saveBlob(blob: Blob, name: string) {
