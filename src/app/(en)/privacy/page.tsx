@@ -70,7 +70,7 @@ const sections = [
     title: "Payments for batch mode",
     paragraphs: [
       "Batch mode is sold through Dodo Payments, which acts as the merchant of record. When you pay, you enter your name, email address and card details on Dodo's checkout page, not on ours, and Dodo handles them under its own privacy policy. We never see your card details. Dodo emails you a license key and shares the order with us: your name, email address, country, the amount, and the license key. We use these only to answer questions about your purchase and to handle refunds, and they stay in Dodo's dashboard. Your card statement shows a name starting with DODOPAY.",
-      "When you enter a license key on the batch page, the key is sent to our server, which asks Dodo whether it is valid and passes the answer back. We do not store the key on our server. Your browser keeps it in its local storage so batch mode stays unlocked, and also keeps a count of the free batch books you have used; clearing this site's data removes both.",
+      "When you enter a license key on the batch page, your browser asks Dodo whether it is valid. If Dodo cannot be reached that way, the key is sent to our server, which asks Dodo and passes the answer back; we do not store it there. Your browser keeps it in its local storage so batch mode stays unlocked, and also keeps a count of the free batch books you have used; clearing this site's data removes both.",
     ],
   },
   {

@@ -16,6 +16,8 @@ import {
   parseUsedCount,
   readCheckoutReturn,
   uniqueName,
+  licenseVerdict,
+  type LicenseVerdict,
 } from "@/lib/batch";
 import { setBatchUnlocked } from "@/lib/batch-unlock";
 import { loadCoverImage } from "@/lib/cover-image-load";
@@ -80,20 +82,30 @@ function writeStorage(key: string, value: string | null) {
   }
 }
 
-async function checkLicense(licenseKey: string): Promise<"valid" | "invalid" | "unavailable"> {
+const DODO_API_BASE = process.env.NEXT_PUBLIC_DODO_LICENSE_API_BASE || "https://live.dodopayments.com";
+
+async function askLicense(url: string, body: object, timeoutMs: number): Promise<LicenseVerdict> {
   try {
-    const response = await fetch("/api/batch/license", {
+    const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ licenseKey }),
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-    const data = (await response.json()) as { valid?: boolean; reason?: string };
-    if (data.valid) return "valid";
-    // Only a clear "no" is invalid; anything unexpected must not lock out a buyer.
-    return data.reason === "invalid" || data.reason === "missing" ? "invalid" : "unavailable";
+    return licenseVerdict(response.status, await response.json().catch(() => null));
   } catch {
     return "unavailable";
   }
+}
+
+/**
+ * Asks Dodo from this browser first: Dodo limits checks per IP address, and our server
+ * shares its addresses with other sites. If that gets no clear answer (busy, or blocked
+ * by an extension), our own server asks instead.
+ */
+async function checkLicense(licenseKey: string): Promise<LicenseVerdict> {
+  const direct = await askLicense(`${DODO_API_BASE}/licenses/validate`, { license_key: licenseKey }, 8000);
+  return direct === "unavailable" ? askLicense("/api/batch/license", { licenseKey }, 20000) : direct;
 }
 
 async function saveBlob(blob: Blob, name: string) {

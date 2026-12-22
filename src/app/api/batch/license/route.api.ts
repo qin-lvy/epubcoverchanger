@@ -1,9 +1,9 @@
 import { cleanLicenseKey, licenseVerdict } from "@/lib/batch";
 
-// Checks a batch license key with Dodo Payments. Dodo's validate endpoint needs no
-// API key; it is called from here rather than from the browser because Dodo does
-// not document CORS for it. DODO_LICENSE_API_BASE is https://test.dodopayments.com
-// while testing and defaults to the live API.
+// Checks a batch license key with Dodo Payments when the browser could not ask Dodo
+// itself (see checkLicense in BatchCoverTool). Dodo's validate endpoint needs no API
+// key. DODO_LICENSE_API_BASE is https://test.dodopayments.com while testing and
+// defaults to the live API.
 const DEFAULT_API_BASE = "https://live.dodopayments.com";
 const ATTEMPTS = 3;
 const RETRY_DELAY_MS = 1200;
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ license_key: licenseKey }),
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(4000),
       });
       const verdict = licenseVerdict(response.status, await response.json().catch(() => null));
       if (verdict === "valid") return Response.json({ valid: true });

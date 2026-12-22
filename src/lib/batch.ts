@@ -123,6 +123,6 @@ export function licenseVerdict(status: number, body: unknown): LicenseVerdict {
     if (valid === true) return "valid";
     return valid === false ? "invalid" : "unavailable";
   }
-  // Unknown or malformed key.
-  return status === 400 || status === 404 || status === 422 ? "invalid" : "unavailable";
+  // 422 is Dodo's answer to a malformed key.
+  return status === 422 ? "invalid" : "unavailable";
 }
