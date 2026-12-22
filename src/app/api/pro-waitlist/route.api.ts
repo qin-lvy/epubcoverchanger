@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
 function getSupabaseConfig() {
   return {
     url: process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -17,11 +15,11 @@ export async function POST(request: Request) {
     const website = typeof body.website === "string" ? body.website.trim() : "";
 
     if (website) {
-      return NextResponse.json({ ok: true });
+      return Response.json({ ok: true });
     }
 
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Please enter a valid email address to join Pro early access." },
         { status: 400 },
       );
@@ -29,7 +27,7 @@ export async function POST(request: Request) {
 
     const { url, key } = getSupabaseConfig();
     if (!url || !key) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Pro waitlist storage is not configured yet." },
         { status: 503 },
       );
@@ -53,15 +51,15 @@ export async function POST(request: Request) {
     });
 
     if (!response.ok) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Pro waitlist could not be saved yet. Please try again later." },
         { status: 502 },
       );
     }
 
-    return NextResponse.json({ ok: true });
+    return Response.json({ ok: true });
   } catch {
-    return NextResponse.json(
+    return Response.json(
       { error: "Pro waitlist request could not be submitted." },
       { status: 500 },
     );

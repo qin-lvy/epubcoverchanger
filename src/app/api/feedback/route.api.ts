@@ -1,6 +1,4 @@
-﻿import { NextResponse } from "next/server";
-
-const FEEDBACK_TYPES = ["bug", "feature", "general"] as const;
+﻿const FEEDBACK_TYPES = ["bug", "feature", "general"] as const;
 type FeedbackType = (typeof FEEDBACK_TYPES)[number];
 
 function isFeedbackType(value: unknown): value is FeedbackType {
@@ -24,25 +22,25 @@ export async function POST(request: Request) {
     const website = typeof body.website === "string" ? body.website.trim() : "";
 
     if (website) {
-      return NextResponse.json({ ok: true });
+      return Response.json({ ok: true });
     }
 
     if (!isFeedbackType(type)) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Please choose a valid feedback type." },
         { status: 400 },
       );
     }
 
     if (message.length < 10 || message.length > 2000) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Feedback must be between 10 and 2000 characters." },
         { status: 400 },
       );
     }
 
     if (email && !/^\S+@\S+\.\S+$/.test(email)) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Please enter a valid email address or leave it blank." },
         { status: 400 },
       );
@@ -50,7 +48,7 @@ export async function POST(request: Request) {
 
     const { url, key } = getSupabaseConfig();
     if (!url || !key) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Feedback storage is not configured yet." },
         { status: 503 },
       );
@@ -75,15 +73,15 @@ export async function POST(request: Request) {
     });
 
     if (!response.ok) {
-      return NextResponse.json(
+      return Response.json(
         { error: "Feedback could not be saved yet. Please try again later." },
         { status: 502 },
       );
     }
 
-    return NextResponse.json({ ok: true });
+    return Response.json({ ok: true });
   } catch {
-    return NextResponse.json(
+    return Response.json(
       { error: "Feedback could not be submitted." },
       { status: 500 },
     );
