@@ -17,6 +17,7 @@ import {
   readCheckoutReturn,
   uniqueName,
 } from "@/lib/batch";
+import { setBatchUnlocked } from "@/lib/batch-unlock";
 import { loadCoverImage } from "@/lib/cover-image-load";
 import {
   centerTransform,
@@ -139,6 +140,7 @@ export default function BatchCoverTool() {
     const result = await checkLicense(key);
     if (result === "valid") {
       writeStorage(BATCH_LICENSE_KEY, key);
+      setBatchUnlocked(true);
       setLicense("unlocked");
       setShowUnlock(false);
       setLicenseMessage("Batch mode is unlocked in this browser. Thank you!");
@@ -305,6 +307,7 @@ export default function BatchCoverTool() {
       const stored = readStorage(BATCH_LICENSE_KEY);
       if (stored && (await checkLicense(stored)) === "invalid") {
         writeStorage(BATCH_LICENSE_KEY, null);
+        setBatchUnlocked(false);
         setLicense("none");
         isUnlocked = false;
       }

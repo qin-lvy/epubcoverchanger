@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Plus } from "lucide-react";
 import type { ReactNode } from "react";
+import BatchBuyButton from "@/components/BatchBuyButton";
 import BatchCoverTool from "@/components/BatchCoverTool";
 import { checkoutHref, FREE_BATCH_BOOKS, MAX_BATCH_BOOKS } from "@/lib/batch";
 
@@ -137,31 +138,33 @@ export default function BatchPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-8">
-            {buyHref ? (
-              <a
-                href={buyHref}
-                className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3 sm:w-auto font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                Unlock batch mode for $2.99
+          <BatchBuyButton>
+            <div className="mt-8">
+              {buyHref ? (
+                <a
+                  href={buyHref}
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3 sm:w-auto font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  Unlock batch mode for $2.99
+                </a>
+              ) : (
+                <span className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-gray-200 sm:w-auto px-6 py-3 font-semibold text-gray-500">
+                  Unlock batch mode for $2.99
+                </span>
+              )}
+            </div>
+            <p className="mt-4 text-sm leading-6 text-gray-600">
+              The first {FREE_BATCH_BOOKS} books are free, so you can check your books work before paying. 7‑day refund.
+              Paid through Dodo Payments, our merchant of record; your card statement shows a name starting with DODOPAY.
+            </p>
+            <p className="mt-3 text-sm text-gray-600">
+              Already paid?{" "}
+              <a href="#license" className={linkClass}>
+                Enter your key
               </a>
-            ) : (
-              <span className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-gray-200 sm:w-auto px-6 py-3 font-semibold text-gray-500">
-                Unlock batch mode for $2.99
-              </span>
-            )}
-          </div>
-          <p className="mt-4 text-sm leading-6 text-gray-600">
-            The first {FREE_BATCH_BOOKS} books are free, so you can check your books work before paying. 7‑day refund.
-            Paid through Dodo Payments, our merchant of record; your card statement shows a name starting with DODOPAY.
-          </p>
-          <p className="mt-3 text-sm text-gray-600">
-            Already paid?{" "}
-            <a href="#license" className={linkClass}>
-              Enter your key
-            </a>
-            .
-          </p>
+              .
+            </p>
+          </BatchBuyButton>
         </section>
         <p className="mt-5 text-center text-gray-600">
           One book at a time stays free in the{" "}
