@@ -1,5 +1,5 @@
 // Supabase pauses free projects that see no activity for about a week.
-// A Vercel cron job (vercel.json) calls this route twice a week and makes one
+// A Vercel cron job (vercel.json) calls this route every day and makes one
 // tiny read so the database stays awake. Nothing from the database is returned.
 
 export const dynamic = "force-dynamic";
