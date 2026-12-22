@@ -82,7 +82,7 @@ const sections = [
   {
     title: "Hosting and service providers",
     paragraphs: [
-      "The site is hosted on Vercel. Like any web host, Vercel processes standard request data, such as IP address, browser, and the page requested, to deliver pages and keep the service secure. Cloudflare provides our domain's DNS and email forwarding. We use these providers only to run the site.",
+      "Cloudflare hosts the site and provides our domain's DNS and email forwarding. Like any web host, it processes standard request data, such as IP address, browser, and the page requested, to deliver pages and keep the service secure. We keep a standby copy of the site on Vercel, which would process the same data if we had to switch to it. We use these providers only to run the site.",
     ],
   },
   {
@@ -100,7 +100,7 @@ const sections = [
   {
     title: "Changes",
     paragraphs: [
-      "If we add accounts or other payments, we will update this policy before those features go live. The date at the top shows the latest version.",
+      "If we add accounts or other paid features, we will update this policy before those features go live. The date at the top shows the latest version.",
     ],
   },
 ];
