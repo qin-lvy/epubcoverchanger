@@ -88,7 +88,8 @@ async function checkLicense(licenseKey: string): Promise<"valid" | "invalid" | "
     });
     const data = (await response.json()) as { valid?: boolean; reason?: string };
     if (data.valid) return "valid";
-    return data.reason === "unavailable" ? "unavailable" : "invalid";
+    // Only a clear "no" is invalid; anything unexpected must not lock out a buyer.
+    return data.reason === "invalid" || data.reason === "missing" ? "invalid" : "unavailable";
   } catch {
     return "unavailable";
   }
@@ -128,6 +129,8 @@ export default function BatchCoverTool() {
   const checkoutBase = process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL;
   const portalUrl = process.env.NEXT_PUBLIC_DODO_PORTAL_URL ?? "";
 
+  const licenseDetails = useRef<HTMLDetailsElement>(null);
+
   const unlock = useCallback(async (rawKey: string, via: "return" | "manual") => {
     const key = cleanLicenseKey(rawKey);
     if (!key) return;
@@ -143,6 +146,9 @@ export default function BatchCoverTool() {
       return;
     }
     setLicense("none");
+    // Keep the key on screen so a buyer back from checkout can simply try again.
+    setLicenseInput(key);
+    if (licenseDetails.current) licenseDetails.current.open = true;
     setLicenseMessage(
       result === "invalid"
         ? "That key was not accepted. Check it against the email from Dodo Payments."
@@ -164,7 +170,6 @@ export default function BatchCoverTool() {
   }, [unlock]);
 
   // "Already paid?" links elsewhere on the page point at #license: open the key form.
-  const licenseDetails = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const showKeyForm = () => {
       const details = licenseDetails.current;

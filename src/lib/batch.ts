@@ -109,3 +109,20 @@ export function checkoutHref(base: string | undefined, returnUrl?: string): stri
   url.searchParams.set("redirect_url", returnUrl?.trim() || BATCH_RETURN_URL);
   return url.toString();
 }
+
+export type LicenseVerdict = "valid" | "invalid" | "unavailable";
+
+/**
+ * What an answer from Dodo's license check means. Only a clear "no" counts as
+ * invalid: a rate limit (429), a timeout or a server error says nothing about the
+ * key, and treating it as invalid would lock out someone who has paid.
+ */
+export function licenseVerdict(status: number, body: unknown): LicenseVerdict {
+  if (status >= 200 && status < 300) {
+    const valid = (body as { valid?: unknown } | null)?.valid;
+    if (valid === true) return "valid";
+    return valid === false ? "invalid" : "unavailable";
+  }
+  // Unknown or malformed key.
+  return status === 400 || status === 404 || status === 422 ? "invalid" : "unavailable";
+}

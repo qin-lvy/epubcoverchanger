@@ -91,3 +91,15 @@ test("checkout link carries quantity and the return page", async () => {
   const blank = new URL(checkoutHref("https://checkout.dodopayments.com/buy/pdt_123", "  "));
   assert.equal(blank.searchParams.get("redirect_url"), "https://epubcoverchanger.com/batch");
 });
+
+test("a busy or broken license service never makes a paid key invalid", async () => {
+  const { licenseVerdict } = await import("../src/lib/batch.ts");
+  assert.equal(licenseVerdict(200, { valid: true }), "valid");
+  assert.equal(licenseVerdict(200, { valid: false }), "invalid");
+  assert.equal(licenseVerdict(404, null), "invalid");
+  for (const status of [401, 403, 408, 429, 500, 502, 503]) {
+    assert.equal(licenseVerdict(status, { code: "TOO_MANY_REQUESTS" }), "unavailable", String(status));
+  }
+  assert.equal(licenseVerdict(200, null), "unavailable");
+  assert.equal(licenseVerdict(200, {}), "unavailable");
+});
