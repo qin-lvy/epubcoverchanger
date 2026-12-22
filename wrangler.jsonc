@@ -13,8 +13,8 @@
     "run_worker_first": ["/api/*"]
   },
   "triggers": {
-    // Same schedule as the old Vercel cron: 03:00 UTC on Mondays and Thursdays.
-    "crons": ["0 3 * * 1,4"]
+    // Daily at 03:00 UTC, like vercel.json. Twice a week did not stop Supabase pausing the project.
+    "crons": ["0 3 * * *"]
   },
   "observability": {
     "enabled": true
