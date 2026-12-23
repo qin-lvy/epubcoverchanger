@@ -291,8 +291,8 @@ export default function SendEpubToKindlePage() {
           height={571}
           alt="The package file of Pride and Prejudice with the lines to check highlighted: the title, the language set to en, the meta tag named cover, and the manifest item with the cover-image property."
         >
-          All of them present in the original Project Gutenberg file of Pride
-          and Prejudice
+          All of them present in a real book: Pride and Prejudice from Project
+          Gutenberg
           <Cite n={8} />.
         </BlogFigure>
         <p>
