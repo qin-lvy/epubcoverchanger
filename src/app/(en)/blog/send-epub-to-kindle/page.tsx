@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { localizedAlternates } from "@/lib/localized-routes";
 
@@ -43,6 +44,18 @@ const sources: BlogSource[] = [
     label: "calibre User Manual: E-book conversion",
     url: "https://manual.calibre-ebook.com/conversion.html",
   },
+  {
+    label: "W3C EPUB 3.3: the dc:language element",
+    url: "https://www.w3.org/TR/epub-33/#sec-opf-dclanguage",
+  },
+  {
+    label: "Calibre-Web-Automated: a user report of E999 with missing language metadata",
+    url: "https://github.com/crocodilestick/Calibre-Web-Automated/discussions/147",
+  },
+  {
+    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
+    url: "https://www.gutenberg.org/ebooks/78762",
+  },
 ];
 
 const articleSchema = {
@@ -53,7 +66,7 @@ const articleSchema = {
   url: pageUrl,
   image: "https://epubcoverchanger.com/blog/send-epub-to-kindle.svg",
   datePublished: "2026-10-15",
-  dateModified: "2026-10-15",
+  dateModified: "2026-12-30",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: "https://epubcoverchanger.com" },
 };
@@ -76,7 +89,7 @@ export default function SendEpubToKindlePage() {
         How to send an EPUB to Kindle (and keep the cover)
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Published: October 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
+        Last updated: December 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">
@@ -113,6 +126,7 @@ export default function SendEpubToKindlePage() {
         <ul className="mt-2 space-y-1 text-primary">
           <li><a href="#methods" className="hover:underline">Ways to send an EPUB to Kindle</a></li>
           <li><a href="#cover" className="hover:underline">Before you send: check the cover</a></li>
+          <li><a href="#check" className="hover:underline">Check the file itself in two minutes</a></li>
           <li><a href="#web" className="hover:underline">Send with the web page</a></li>
           <li><a href="#email" className="hover:underline">Send by email</a></li>
           <li><a href="#iphone" className="hover:underline">Send from iPhone</a></li>
@@ -197,6 +211,88 @@ export default function SendEpubToKindlePage() {
             how to fix missing Kindle covers
           </Link>
           .
+        </p>
+        <BlogFigure
+          src="/blog/add-cover-before-kindle.webp"
+          width={1608}
+          height={1554}
+          alt="EpubCoverChanger.com previewing a book that had no cover on the left and its new navy cover on the right, with the Amazon Kindle KDP preset of 1600 by 2560 pixels selected."
+        >
+          A book with no cover (left half) and the cover we added (right half),
+          at the Kindle size.
+        </BlogFigure>
+        <p>
+          A cover barely affects the size limits above. In this example the book
+          grew from 95 KB to 199 KB.
+        </p>
+      </section>
+
+      <section id="check" className={body}>
+        <h2 className={h2}>Check the file itself in two minutes</h2>
+        <p>
+          If a book has failed before, look inside it before you send it again.
+          An EPUB is a ZIP file: make a copy, rename the copy from .epub to
+          .zip, open it, and open the file that ends in .opf in a text editor.
+          Look for these lines:
+        </p>
+        <div className="overflow-x-auto rounded-2xl border border-gray-200">
+          <table className="w-full min-w-[560px] text-left text-sm">
+            <thead className="bg-gray-50 text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Look for</th>
+                <th className="px-4 py-3 font-semibold">What it does</th>
+                <th className="px-4 py-3 font-semibold">If it is missing or wrong</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              <tr>
+                <td className="px-4 py-3">dc:title</td>
+                <td className="px-4 py-3">The book&apos;s title</td>
+                <td className="px-4 py-3">
+                  Fix it in the{" "}
+                  <Link href="/epub-metadata-editor" className="text-primary hover:underline">
+                    metadata editor
+                  </Link>
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3">dc:language</td>
+                <td className="px-4 py-3">
+                  The book&apos;s language, required by the EPUB standard
+                  <Cite n={6} />
+                </td>
+                <td className="px-4 py-3">
+                  Add it in the metadata editor. One user traced error E999 to
+                  this
+                  <Cite n={7} />
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-3">name=&quot;cover&quot; and cover-image</td>
+                <td className="px-4 py-3">Mark which image is the cover</td>
+                <td className="px-4 py-3">
+                  <Link href="/" className="text-primary hover:underline">
+                    Add the cover
+                  </Link>
+                  ; the tool writes the entries for you
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <BlogFigure
+          src="/blog/epub-check-before-kindle.webp"
+          width={1568}
+          height={571}
+          alt="The package file of Van Zorn with the lines to check highlighted: the title, the language set to en, the meta tag named cover, and the manifest item with the cover-image property."
+        >
+          All of them present in a real book: Van Zorn from Project Gutenberg
+          <Cite n={8} />.
+        </BlogFigure>
+        <p>
+          While the ZIP is open, look in the META-INF folder too. A file named
+          encryption.xml often means the book is DRM-protected, though some
+          books only use it for embedded fonts.
         </p>
       </section>
 
@@ -300,8 +396,8 @@ export default function SendEpubToKindlePage() {
           </li>
           <li>
             <strong>Error E999, or the wrong title or author?</strong> A missing
-            language in the book&apos;s metadata is one known cause. Add it with
-            our free{" "}
+            language in the book&apos;s metadata is one reported cause
+            <Cite n={7} />. Add it with our free{" "}
             <Link href="/epub-metadata-editor" className="text-primary hover:underline">
               EPUB metadata editor
             </Link>
