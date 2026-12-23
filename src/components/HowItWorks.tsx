@@ -10,7 +10,7 @@ const steps = [
     icon: Upload,
     iconColor: "#2563EB",
     bgColor: "bg-primary-light",
-    title: "Upload your EPUB",
+    title: "Open your EPUB",
     description:
       "Drag and drop your ebook file. We'll extract the current cover automatically.",
   },
