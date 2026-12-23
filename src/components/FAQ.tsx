@@ -40,13 +40,11 @@ export default function FAQ() {
                   )}
                 </button>
                 {/* Answers stay in the HTML while collapsed, so crawlers can read them. */}
-                {(isOpen || locale === "en") && (
-                  <div hidden={!isOpen} className="animate-slide-down px-5 pb-4">
-                    <p className="text-[15px] leading-[1.7] text-gray-500">
-                      {item.answer}
-                    </p>
-                  </div>
-                )}
+                <div hidden={!isOpen} className="animate-slide-down px-5 pb-4">
+                  <p className="text-[15px] leading-[1.7] text-gray-500">
+                    {item.answer}
+                  </p>
+                </div>
               </div>
             );
           })}

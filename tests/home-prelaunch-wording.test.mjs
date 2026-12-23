@@ -13,6 +13,12 @@ test("the English home page carries no pre-launch wording", async () => {
   }
 });
 
-test("English FAQ answers are in the HTML while collapsed", async () => {
+test("the Portuguese and Spanish home pages carry no pre-launch wording", async () => {
+  for (const path of ["lib/localized-faq.ts", "lib/i18n.tsx"]) {
+    assert.doesNotMatch(await read(path), /em desenvolvimento|desarrollando/, path);
+  }
+});
+
+test("FAQ answers are in the HTML while collapsed", async () => {
   assert.match(await read("components/FAQ.tsx"), /<div hidden=\{!isOpen\}/);
 });
