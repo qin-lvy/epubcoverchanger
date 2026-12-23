@@ -347,7 +347,7 @@ export default function AddCoverToEpubPage() {
                   <code className={code}>images/cover.jpg</code>
                 </td>
                 <td className="px-4 py-3">Not there</td>
-                <td className="px-4 py-3">1600 x 2560 px, 153 KB</td>
+                <td className="px-4 py-3">1600 x 2560 px, 153 KB (103 KB once zipped)</td>
               </tr>
               <tr>
                 <td className="px-4 py-3">
@@ -399,7 +399,11 @@ export default function AddCoverToEpubPage() {
         <p>
           In that case, add the cover as described above. The picture on page
           one usually stays as it is, so use the same image if you want the two to
-          match.
+          match. If only your Kindle hides the cover, see{" "}
+          <Link href="/blog/kindle-cover-not-showing" className="text-primary hover:underline">
+            why a Kindle cover is not showing
+          </Link>
+          .
         </p>
       </section>
 
