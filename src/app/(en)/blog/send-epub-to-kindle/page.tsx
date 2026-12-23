@@ -53,8 +53,8 @@ const sources: BlogSource[] = [
     url: "https://github.com/crocodilestick/Calibre-Web-Automated/discussions/147",
   },
   {
-    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
-    url: "https://www.gutenberg.org/ebooks/78762",
+    label: "Project Gutenberg: Pride and Prejudice by Jane Austen (eBook #1342, public domain)",
+    url: "https://www.gutenberg.org/ebooks/1342",
   },
 ];
 
@@ -126,7 +126,7 @@ export default function SendEpubToKindlePage() {
         <ul className="mt-2 space-y-1 text-primary">
           <li><a href="#methods" className="hover:underline">Ways to send an EPUB to Kindle</a></li>
           <li><a href="#cover" className="hover:underline">Before you send: check the cover</a></li>
-          <li><a href="#check" className="hover:underline">Check the file itself in two minutes</a></li>
+          <li><a href="#check" className="hover:underline">Check the file itself</a></li>
           <li><a href="#web" className="hover:underline">Send with the web page</a></li>
           <li><a href="#email" className="hover:underline">Send by email</a></li>
           <li><a href="#iphone" className="hover:underline">Send from iPhone</a></li>
@@ -216,24 +216,29 @@ export default function SendEpubToKindlePage() {
           src="/blog/add-cover-before-kindle.webp"
           width={1608}
           height={1554}
-          alt="EpubCoverChanger.com previewing a book that had no cover on the left and its new navy cover on the right, with the Amazon Kindle KDP preset of 1600 by 2560 pixels selected."
+          alt="EpubCoverChanger.com previewing a book that had no cover on the left and its new red and cream cover on the right, with the Amazon Kindle KDP preset of 1600 by 2560 pixels selected."
         >
-          A book with no cover (left half) and the cover we added (right half),
-          at the Kindle size.
+          Pride and Prejudice from Project Gutenberg
+          <Cite n={8} />, with its cover removed (left half) and a new one added
+          at the Kindle size (right half).
         </BlogFigure>
         <p>
-          A cover barely affects the size limits above. In this example the book
-          grew from 95 KB to 199 KB.
+          A cover barely affects the size limits above. This illustrated
+          edition is 23 MB, and the new cover added less than 0.1 MB.
         </p>
       </section>
 
       <section id="check" className={body}>
-        <h2 className={h2}>Check the file itself in two minutes</h2>
+        <h2 className={h2}>Check the file itself</h2>
         <p>
           If a book has failed before, look inside it before you send it again.
           An EPUB is a ZIP file: make a copy, rename the copy from .epub to
           .zip, open it, and open the file that ends in .opf in a text editor.
-          Look for these lines:
+          Look for the lines below. Our calibre guide has{" "}
+          <Link href="/blog/change-epub-cover-calibre" className="text-primary hover:underline">
+            the full cover check, step by step
+          </Link>
+          .
         </p>
         <div className="overflow-x-auto rounded-2xl border border-gray-200">
           <table className="w-full min-w-[560px] text-left text-sm">
@@ -284,9 +289,10 @@ export default function SendEpubToKindlePage() {
           src="/blog/epub-check-before-kindle.webp"
           width={1568}
           height={571}
-          alt="The package file of Van Zorn with the lines to check highlighted: the title, the language set to en, the meta tag named cover, and the manifest item with the cover-image property."
+          alt="The package file of Pride and Prejudice with the lines to check highlighted: the title, the language set to en, the meta tag named cover, and the manifest item with the cover-image property."
         >
-          All of them present in a real book: Van Zorn from Project Gutenberg
+          All of them present in the original Project Gutenberg file of Pride
+          and Prejudice
           <Cite n={8} />.
         </BlogFigure>
         <p>
