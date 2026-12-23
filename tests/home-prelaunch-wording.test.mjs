@@ -25,7 +25,11 @@ test("FAQ answers are in the HTML while collapsed", async () => {
 });
 
 // Runs after `npm run cf:build`; scripts are dropped because only the page itself is read by crawlers.
-const builtPages = { "index.html": englishPrelaunch };
+const builtPages = {
+  "index.html": englishPrelaunch,
+  "pt.html": /\bPro\b|\$9|em desenvolvimento|em breve/,
+  "es.html": /\bPro\b|\$9|desarrollando|próximamente/,
+};
 
 for (const [page, pattern] of Object.entries(builtPages)) {
   const url = new URL(`../out/${page}`, import.meta.url);
