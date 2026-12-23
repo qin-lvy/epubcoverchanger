@@ -2,7 +2,7 @@
   {
     question: "How do I change the cover of an EPUB file?",
     answer:
-      "Open your EPUB file, then choose your new cover image (JPG, PNG, or WebP). You'll see a before/after preview, and then you can download your updated EPUB with one click. The entire process takes seconds and your files never leave your browser.",
+      "Open your EPUB file with the Upload EPUB button, then choose your new cover image (JPG, PNG, or WebP). You'll see a before/after preview, and then you can download your updated EPUB with one click. The entire process takes seconds and your files never leave your browser.",
   },
   {
     question: "Do you upload my files to a server?",

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
@@ -16,3 +17,14 @@ test("the English home page carries no pre-launch wording", async () => {
 test("English FAQ answers are in the HTML while collapsed", async () => {
   assert.match(await read("components/FAQ.tsx"), /<div hidden=\{!isOpen\}/);
 });
+
+// Runs after `npm run cf:build`; scripts are dropped because only the page itself is read by crawlers.
+const builtPages = { "index.html": englishPrelaunch };
+
+for (const [page, pattern] of Object.entries(builtPages)) {
+  const url = new URL(`../out/${page}`, import.meta.url);
+  test(`built ${page} carries no pre-launch wording`, { skip: !existsSync(url) && "run cf:build first" }, async () => {
+    const html = (await readFile(url, "utf8")).replace(/<script(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script>/g, "");
+    assert.doesNotMatch(html, pattern);
+  });
+}
