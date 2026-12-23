@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { localizedAlternates } from "@/lib/localized-routes";
 
@@ -57,6 +58,10 @@ const sources: BlogSource[] = [
     label: "Amazon KDP: eBook cover image guidelines",
     url: "https://kdp.amazon.com/en_US/help/topic/G200645690",
   },
+  {
+    label: "Project Gutenberg: Van Zorn by Edwin Arlington Robinson (eBook #78762, public domain)",
+    url: "https://www.gutenberg.org/ebooks/78762",
+  },
 ];
 
 const articleSchema = {
@@ -65,7 +70,8 @@ const articleSchema = {
   headline: "How to Change an EPUB Cover for Kindle (and Fix Missing Covers)",
   description,
   url: pageUrl,
-  dateModified: "2026-10-21",
+  datePublished: "2026-05-29",
+  dateModified: "2026-12-28",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: "https://epubcoverchanger.com" },
 };
@@ -89,7 +95,7 @@ export default function HowToChangeEpubCoverPage() {
         How to change an EPUB cover for Kindle (and fix missing covers)
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Last updated: October 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
+        Last updated: December 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">
@@ -153,6 +159,16 @@ export default function HowToChangeEpubCoverPage() {
             <Cite n={6} />.
           </li>
         </ol>
+        <BlogFigure
+          src="/blog/epub-content-opf-cover-markers.webp"
+          width={1560}
+          height={730}
+          alt="The package file of an EPUB with both cover markers: line 20 is a meta tag named cover, and line 24 is the manifest item it points to, which carries the cover-image property."
+        >
+          Both cover markers in one file: the older tag on line 20 and the EPUB 3
+          property on line 24. The book is Van Zorn from Project Gutenberg
+          <Cite n={11} />.
+        </BlogFigure>
       </section>
 
       <section className={body}>
@@ -182,6 +198,23 @@ export default function HowToChangeEpubCoverPage() {
           </li>
           <li>Send the new file to your Kindle (see the three options below).</li>
         </ol>
+        <BlogFigure
+          src="/blog/change-epub-cover-position.webp"
+          width={1608}
+          height={1040}
+          alt="EpubCoverChanger.com with the old Van Zorn cover on the left, the new navy cover in the middle at 1600 by 2560 pixels, and the Fit entire image and Fill cover options on the right."
+        >
+          Choosing Fit or Fill. The old cover stays on the left so you can
+          compare.
+        </BlogFigure>
+        <BlogFigure
+          src="/blog/change-epub-cover-kindle-size.webp"
+          width={1608}
+          height={1554}
+          alt="Preview of the old and new Van Zorn covers side by side, with the Amazon Kindle KDP preset of 1600 by 2560 pixels selected above the Download Updated EPUB button."
+        >
+          The Amazon Kindle KDP size selected, ready to download.
+        </BlogFigure>
       </section>
 
       <section className={body}>
@@ -204,6 +237,14 @@ export default function HowToChangeEpubCoverPage() {
             <Cite n={1} />.
           </li>
         </ol>
+        <BlogFigure
+          src="/blog/change-epub-cover-phone.webp"
+          width={1608}
+          height={1072}
+          alt="Three phone-width screens of EpubCoverChanger.com: the Upload EPUB button, the new cover being positioned, and the size choices above the Download Updated EPUB button."
+        >
+          The same steps at phone width.
+        </BlogFigure>
       </section>
 
       <section className={body}>
@@ -291,6 +332,17 @@ export default function HowToChangeEpubCoverPage() {
             <Cite n={5} />.
           </li>
         </ul>
+        <div className="mx-auto max-w-md">
+          <BlogFigure
+            src="/blog/apple-books-old-and-new-cover.webp"
+            width={760}
+            height={590}
+            alt="Two copies of Van Zorn next to each other in an Apple Books library: one with the old beige cover, one with the new navy cover."
+          >
+            Why deleting the old copy matters: Apple Books on a Mac kept both
+            versions of this book side by side (Books 8.1, December 2026).
+          </BlogFigure>
+        </div>
       </section>
 
       <section className={body}>
