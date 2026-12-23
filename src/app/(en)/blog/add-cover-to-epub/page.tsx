@@ -398,7 +398,7 @@ export default function AddCoverToEpubPage() {
         </p>
         <p>
           In that case, add the cover as described above. The picture on page
-          one stays where it is, so use the same image if you want the two to
+          one usually stays as it is, so use the same image if you want the two to
           match.
         </p>
       </section>
