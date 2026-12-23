@@ -3,20 +3,18 @@
   "name": "epubcoverchanger",
   "main": "cf-worker.ts",
   "compatibility_date": "2026-09-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // No Node.js compatibility on purpose: see provideSettings in cf-worker.ts.
+  "compatibility_flags": ["no_nodejs_compat_v2"],
   "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "directory": "out",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "epubcoverchanger"
-    }
-  ],
   "triggers": {
-    // Same schedule as the old Vercel cron: 03:00 UTC on Mondays and Thursdays.
-    "crons": ["0 3 * * 1,4"]
+    // Daily at 03:00 UTC, like vercel.json. Twice a week did not stop Supabase pausing the project.
+    "crons": ["0 3 * * *"]
   },
   "observability": {
     "enabled": true

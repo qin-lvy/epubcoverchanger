@@ -1,7 +1,5 @@
-import { NextResponse } from "next/server";
-
 // Supabase pauses free projects that see no activity for about a week.
-// A Vercel cron job (vercel.json) calls this route twice a week and makes one
+// A Vercel cron job (vercel.json) calls this route every day and makes one
 // tiny read so the database stays awake. Nothing from the database is returned.
 
 export const dynamic = "force-dynamic";
@@ -16,12 +14,12 @@ function getSupabaseConfig() {
 export async function GET(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
   if (cronSecret && request.headers.get("authorization") !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ ok: false }, { status: 401 });
+    return Response.json({ ok: false }, { status: 401 });
   }
 
   const { url, key } = getSupabaseConfig();
   if (!url || !key) {
-    return NextResponse.json({ ok: false, reason: "not_configured" }, { status: 503 });
+    return Response.json({ ok: false, reason: "not_configured" }, { status: 503 });
   }
 
   try {
@@ -29,8 +27,8 @@ export async function GET(request: Request) {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
       cache: "no-store",
     });
-    return NextResponse.json({ ok: response.ok }, { status: response.ok ? 200 : 502 });
+    return Response.json({ ok: response.ok }, { status: response.ok ? 200 : 502 });
   } catch {
-    return NextResponse.json({ ok: false }, { status: 502 });
+    return Response.json({ ok: false }, { status: 502 });
   }
 }
