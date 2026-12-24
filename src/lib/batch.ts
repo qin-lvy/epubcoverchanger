@@ -137,6 +137,27 @@ export function checkoutHref(base: string | undefined, returnUrl?: string): stri
   return url.toString();
 }
 
+/**
+ * What a buyer agrees to before the checkout opens. In the EU and the UK the
+ * right to withdraw from a purchase of digital content only ends if the buyer
+ * asked for it at once and knew this ends that right, so the box is never
+ * pre-ticked. Any change to the wording needs a new version: the version is
+ * stored with the order and has to lead back to the exact words the buyer saw.
+ */
+export const PURCHASE_CONSENT = {
+  version: "v1",
+  text: "Unlock my books as soon as my payment goes through. I understand that I then lose any right to withdraw from the purchase, so there is no refund if I change my mind. If a file does not open or its new cover is missing, I still get my money back.",
+} as const;
+
+/** The checkout link once the box is ticked; Dodo keeps `metadata_*` values with the order. */
+export function consentedCheckoutHref(href: string, agreedAt: number | null): string {
+  if (!href || agreedAt === null) return "";
+  const url = new URL(href);
+  url.searchParams.set("metadata_consent", PURCHASE_CONSENT.version);
+  url.searchParams.set("metadata_consent_at", new Date(agreedAt).toISOString());
+  return url.toString();
+}
+
 export type LicenseVerdict = "valid" | "invalid" | "unavailable";
 
 /**

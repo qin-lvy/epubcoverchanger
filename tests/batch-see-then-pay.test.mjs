@@ -62,3 +62,21 @@ test("a finished book without the new cover, or with a file missing, is reported
     /incomplete/,
   );
 });
+
+test("there is no checkout link until the buyer agrees, and the order records it", async () => {
+  const { checkoutHref, consentedCheckoutHref, PURCHASE_CONSENT } = await import("../src/lib/batch.ts");
+  const base = checkoutHref("https://checkout.dodopayments.com/buy/pdt_123");
+  assert.equal(consentedCheckoutHref(base, null), "");
+  assert.equal(consentedCheckoutHref("", Date.now()), "");
+  const href = new URL(consentedCheckoutHref(base, Date.UTC(2026, 11, 27, 9, 30)));
+  assert.equal(href.searchParams.get("metadata_consent"), PURCHASE_CONSENT.version);
+  assert.equal(href.searchParams.get("metadata_consent_at"), "2026-12-27T09:30:00.000Z");
+  assert.equal(href.searchParams.get("redirect_url"), "https://epubcoverchanger.com/batch");
+});
+
+test("the agreed wording cannot change without a new version", async () => {
+  const { PURCHASE_CONSENT } = await import("../src/lib/batch.ts");
+  const { createHash } = await import("node:crypto");
+  const known = { v1: "f5c9727f2e45dc0f" };
+  assert.equal(createHash("sha256").update(PURCHASE_CONSENT.text).digest("hex").slice(0, 16), known[PURCHASE_CONSENT.version]);
+});

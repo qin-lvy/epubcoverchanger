@@ -11,15 +11,17 @@ import {
   checkoutHref,
   checkoutOutcome,
   cleanLicenseKey,
+  consentedCheckoutHref,
   downloadableBooks,
   FREE_BATCH_BOOKS,
+  licenseVerdict,
+  type LicenseVerdict,
   MAX_BATCH_BOOKS,
   pairByFileName,
   parseUsedCount,
+  PURCHASE_CONSENT,
   readCheckoutReturn,
   uniqueName,
-  licenseVerdict,
-  type LicenseVerdict,
 } from "@/lib/batch";
 import { finishedBookProblem } from "@/lib/batch-check";
 import { clearSession, loadSession, saveSession } from "@/lib/batch-session";
@@ -178,6 +180,10 @@ export default function BatchCoverTool() {
   const bookInputId = useId();
   const imageInputId = useId();
   const licenseInputId = useId();
+  const consentId = useId();
+  const consentBox = useRef<HTMLInputElement>(null);
+  const [agreedAt, setAgreedAt] = useState<number | null>(null);
+  const [consentMissing, setConsentMissing] = useState(false);
 
   const checkoutBase = process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL;
   const portalUrl = process.env.NEXT_PUBLIC_DODO_PORTAL_URL ?? "";
@@ -630,8 +636,11 @@ export default function BatchCoverTool() {
   }, []);
 
   const checkoutUrl = checkoutHref(checkoutBase, process.env.NEXT_PUBLIC_BATCH_RETURN_URL);
+  // Empty until the box is ticked, so there is no link to the checkout that skips it.
+  const agreedCheckoutUrl = consentedCheckoutHref(checkoutUrl, agreedAt);
   const needsPayment = !unlocked && made.some((b) => !b.downloaded && !downloadable.includes(b));
   const canBuy = needsPayment && license !== "checking" && paid === "no";
+  const payLabel = `Pay $2.99 once, download ${made.length === 1 ? "this book" : `all ${made.length} books`}`;
   const unpairedCount = books.filter((b) => !b.imageId && b.status !== "error").length;
 
   return (
@@ -892,6 +901,31 @@ export default function BatchCoverTool() {
                 covers.
                 {made.length < books.length && " Books that are not ready are not part of the download."}
               </p>
+              {canBuy && checkoutUrl && (
+                <div className="mt-4">
+                  <label htmlFor={consentId} className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-gray-900">
+                    <input
+                      id={consentId}
+                      ref={consentBox}
+                      type="checkbox"
+                      checked={agreedAt !== null}
+                      onChange={(e) => {
+                        setAgreedAt(e.target.checked ? Date.now() : null);
+                        setConsentMissing(false);
+                      }}
+                      aria-invalid={consentMissing}
+                      aria-describedby={consentMissing ? `${consentId}-missing` : undefined}
+                      className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                    />
+                    <span>{PURCHASE_CONSENT.text}</span>
+                  </label>
+                  {consentMissing && (
+                    <p id={`${consentId}-missing`} className="mt-2 text-sm font-medium text-red-700" role="alert">
+                      Tick the box above to go to the payment page.
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 {needsPayment && license === "checking" && (
                   <span className="inline-flex items-center gap-2 text-sm text-gray-700">
@@ -909,11 +943,23 @@ export default function BatchCoverTool() {
                   </span>
                 )}
                 {canBuy &&
-                  (checkoutUrl ? (
-                    <a href={checkoutUrl} data-batch-checkout className={primaryButton} aria-disabled={saving}>
+                  (agreedCheckoutUrl ? (
+                    <a href={agreedCheckoutUrl} data-batch-checkout className={primaryButton} aria-disabled={saving}>
                       {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />}
-                      {saving ? "Keeping your books…" : `Pay $2.99 once, download ${made.length === 1 ? "this book" : `all ${made.length} books`}`}
+                      {saving ? "Keeping your books…" : payLabel}
                     </a>
+                  ) : checkoutUrl ? (
+                    <button
+                      type="button"
+                      className={primaryButton}
+                      onClick={() => {
+                        setConsentMissing(true);
+                        consentBox.current?.focus();
+                      }}
+                    >
+                      <Lock className="h-4 w-4" aria-hidden />
+                      {payLabel}
+                    </button>
                   ) : (
                     <span className="text-sm text-gray-700">Checkout is not available yet.</span>
                   ))}
@@ -933,10 +979,10 @@ export default function BatchCoverTool() {
               </div>
               {canBuy && (
                 <>
-                  {cannotKeep && checkoutUrl && (
+                  {cannotKeep && agreedCheckoutUrl && (
                     <p className="mt-4 text-sm leading-6 text-gray-900" role="alert">
                       This browser cannot keep your books while you pay (a private window, or not enough free space).{" "}
-                      <a href={checkoutUrl} target="_blank" rel="noopener" className="text-primary underline">
+                      <a href={agreedCheckoutUrl} target="_blank" rel="noopener" className="text-primary underline">
                         Pay in a new tab
                       </a>{" "}
                       and leave this one open. It unlocks by itself; if not, enter the key from the email below.
@@ -951,12 +997,11 @@ export default function BatchCoverTool() {
                     .
                   </p>
                   <p className="mt-2 text-xs leading-5 text-gray-600">
-                    Full refund within 7 days if a file does not open or its new cover is missing (
-                    <Link href="/terms" className="underline">
+                    Read the{" "}
+                    <Link href="/terms" className="underline" target="_blank" rel="noopener">
                       refund policy
                     </Link>
-                    ). Paid through Dodo
-                    Payments; your card statement shows a name starting with DODOPAY. The key is emailed to you and
+                    . Paid through Dodo Payments; your card statement shows a name starting with DODOPAY. The key is emailed to you and
                     works in any browser.
                   </p>
                 </>

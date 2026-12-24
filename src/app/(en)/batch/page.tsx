@@ -4,7 +4,7 @@ import { Check, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import BatchBuyButton from "@/components/BatchBuyButton";
 import BatchCoverTool from "@/components/BatchCoverTool";
-import { checkoutHref, FREE_BATCH_BOOKS, MAX_BATCH_BOOKS } from "@/lib/batch";
+import { FREE_BATCH_BOOKS, MAX_BATCH_BOOKS } from "@/lib/batch";
 
 const pageUrl = "https://epubcoverchanger.com/batch";
 const title = "Batch EPUB Covers: Change Many Book Covers at Once | Epub Cover Changer";
@@ -100,8 +100,8 @@ const faqs: { question: string; answer: ReactNode }[] = [
         <Link href="/contact" className={linkClass}>
           Write to us
         </Link>{" "}
-        within 7 days of buying. We do not refund a purchase that worked only because you changed your mind; buyers in
-        the EU and the UK keep their legal 14-day right to withdraw. Once refunded, the key stops working. The full{" "}
+        within 7 days of buying. There is no refund for a change of mind once your books are unlocked: you see every
+        finished cover first, and you agree to this before you pay. Once refunded, the key stops working. The full{" "}
         <Link href="/terms" className={linkClass}>
           refund policy
         </Link>{" "}
@@ -112,8 +112,6 @@ const faqs: { question: string; answer: ReactNode }[] = [
 ];
 
 export default function BatchPage() {
-  const buyHref = checkoutHref(process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL, process.env.NEXT_PUBLIC_BATCH_RETURN_URL);
-
   return (
     <div className="px-6 pb-20 pt-14 md:pt-20">
       <div className="mx-auto max-w-3xl text-center">
@@ -126,7 +124,7 @@ export default function BatchPage() {
         </p>
       </div>
 
-      <div className="mx-auto mt-10 max-w-5xl">
+      <div id="batch-tool" className="mx-auto mt-10 max-w-5xl scroll-mt-24">
         <BatchCoverTool />
       </div>
 
@@ -152,23 +150,16 @@ export default function BatchPage() {
           </ul>
           <BatchBuyButton>
             <div className="mt-8">
-              {buyHref ? (
-                <a
-                  href={buyHref}
-                  data-batch-checkout
-                  className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3 sm:w-auto font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  Unlock batch mode for $2.99
-                </a>
-              ) : (
-                <span className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-gray-200 sm:w-auto px-6 py-3 font-semibold text-gray-500">
-                  Unlock batch mode for $2.99
-                </span>
-              )}
+              <a
+                href="#batch-tool"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3 sm:w-auto font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Add your books and see the covers
+              </a>
             </div>
             <p className="mt-4 text-sm leading-6 text-gray-600">
               You see every finished cover before you pay, and the first {FREE_BATCH_BOOKS} books are free to download.
-              Full refund within 7 days if a file does not open or its new cover is missing. Paid through Dodo Payments, our merchant of record; your card statement shows a name starting with DODOPAY.
+              Full refund if a file does not open or its new cover is missing; no refund for a change of mind once your books are unlocked. Paid through Dodo Payments, our merchant of record; your card statement shows a name starting with DODOPAY.
             </p>
             <p className="mt-3 text-sm text-gray-600">
               Already paid?{" "}
