@@ -93,7 +93,7 @@ export default function Home() {
             <Link href="/batch" className="font-medium text-primary hover:underline">
               Batch mode
             </Link>{" "}
-            does them in one run: first 3 free, then $2.99 once.
+            does them in one run: the first 3 books are free, then $2.99 once. Changing one book at a time stays free.
           </p>
         </div>
       </section>
