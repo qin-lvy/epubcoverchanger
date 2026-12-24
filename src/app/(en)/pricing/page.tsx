@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Pricing: Free | Epub Cover Changer",
+  title: "Pricing: Free, $2.99 Batch Mode | Epub Cover Changer",
   description:
-    "Epub Cover Changer is free: change an EPUB cover or edit its metadata in your browser. No account, watermark, or upload. Compare with calibre and Sigil.",
+    "Changing one EPUB cover at a time is free, with no account, watermark or upload. Batch mode for many books at once is $2.99 once. Compare with calibre and Sigil.",
   alternates: { canonical: "https://epubcoverchanger.com/pricing" },
 };
 
@@ -19,11 +19,11 @@ const included = [
 ];
 
 const comparison = [
-  { label: "Price", us: "Free", calibre: "Free, open source", sigil: "Free, open source" },
+  { label: "Price", us: "Free; batch mode $2.99 once", calibre: "Free, open source", sigil: "Free, open source" },
   { label: "Install", us: "None, runs in the browser", calibre: "Desktop app", sigil: "Desktop app" },
   { label: "Works on a phone", us: "Yes, in the phone's browser", calibre: "No", sigil: "No" },
   { label: "Files leave your device", us: "No", calibre: "No", sigil: "No" },
-  { label: "Many books at once", us: "No, one book at a time", calibre: "Yes for metadata; a custom cover is set one book at a time", sigil: "No, one book at a time" },
+  { label: "Many books at once", us: <>Yes, with <Link href="/batch" className="text-primary hover:underline">batch mode</Link> ($2.99 once)</>, calibre: "Yes for metadata; a custom cover is set one book at a time", sigil: "No, one book at a time" },
   { label: "Edit the book's HTML and CSS", us: "No", calibre: "Yes, with its book editor", sigil: "Yes" },
 ];
 
@@ -35,12 +35,13 @@ export default function PricingPage() {
           Pricing
         </p>
         <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-950 md:text-5xl">
-          Everything on Epub Cover Changer is free
+          The cover changer is free. Batch mode is $2.99 once.
         </h1>
         <p className="mt-5 text-lg leading-8 text-gray-600">
-          There is no paid plan, no trial, and no sign-up. The tools run in your
-          browser, so a cover change costs us almost nothing to serve, and that is
-          why there is no limit on how many books you change.
+          Changing one book at a time has no limit and no sign-up. The tools run in
+          your browser, so a cover change costs us almost nothing to serve. If you
+          need to change many books at once, batch mode pairs your books with their
+          covers and downloads them in one zip, for a single payment.
         </p>
       </div>
 
@@ -59,6 +60,22 @@ export default function PricingPage() {
           className="mt-8 inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
         >
           Change an EPUB cover
+        </Link>
+      </div>
+
+      <div className="mt-10 rounded-3xl border border-gray-200 bg-white p-8 shadow-sm">
+        <h2 className="text-2xl font-semibold text-gray-950">Batch mode: $2.99 once</h2>
+        <p className="mt-4 leading-7 text-gray-600">
+          Add many EPUBs and their cover images together; they pair up by file name,
+          every book gets one screen size, and you download them all in one zip. The
+          first 3 books are free in each browser. One payment unlocks the rest: no
+          subscription, no account, and the books never leave your browser.
+        </p>
+        <Link
+          href="/batch"
+          className="mt-6 inline-flex items-center justify-center rounded-xl border border-primary px-5 py-3 text-sm font-semibold text-primary hover:bg-blue-50"
+        >
+          Open batch mode
         </Link>
       </div>
 
@@ -113,7 +130,10 @@ export default function PricingPage() {
             <Link href="/blog/change-epub-cover-calibre" className="text-primary hover:underline">
               changing an EPUB cover in calibre
             </Link>{" "}
-            walks through it. If you want to edit the book&apos;s own HTML and CSS,
+            walks through it. If you already have a cover image for each book and
+            only want the EPUB files fixed,{" "}
+            <Link href="/batch" className="text-primary hover:underline">batch mode</Link>{" "}
+            does that without installing anything. If you want to edit the book&apos;s own HTML and CSS,
             Sigil is the better fit.
           </p>
         </div>

@@ -13,7 +13,7 @@ const sections = [
   {
     title: "The short version",
     paragraphs: [
-      "Your EPUB files and cover images are processed in your browser and are not uploaded to our servers. We use anonymous analytics to see which pages and tool steps work. We only receive personal information, such as an email address, if you choose to send it to us. We do not sell personal data. We use, or will use, Google AdSense to show ads.",
+      "Your EPUB files and cover images are processed in your browser and are not uploaded to our servers. We use anonymous analytics to see which pages and tool steps work. We only receive personal information, such as an email address, if you choose to send it to us or buy batch mode. We do not sell personal data. We use, or will use, Google AdSense to show ads.",
     ],
   },
   {
@@ -67,6 +67,13 @@ const sections = [
     ],
   },
   {
+    title: "Payments for batch mode",
+    paragraphs: [
+      "Batch mode is sold through Dodo Payments, which acts as the merchant of record. When you pay, you enter your name, email address and card details on Dodo's checkout page, not on ours, and Dodo handles them under its own privacy policy. We never see your card details. Dodo emails you a license key and shares the order with us: your name, email address, country, the amount, and the license key. We use these only to answer questions about your purchase and to handle refunds, and they stay in Dodo's dashboard. Your card statement shows a name starting with DODOPAY.",
+      "When you enter a license key on the batch page, your browser asks Dodo whether it is valid. If Dodo cannot be reached that way, the key is sent to our server, which asks Dodo and passes the answer back; we do not store it there. Your browser keeps it in its local storage so batch mode stays unlocked, and also keeps a count of the free batch books you have used; clearing this site's data removes both.",
+    ],
+  },
+  {
     title: "Email",
     paragraphs: [
       `Messages sent to ${contactEmail} are forwarded through Cloudflare to a Gmail inbox that we read. We keep emails only as long as we need them to help you, and we don't add you to any mailing list.`,
@@ -75,7 +82,7 @@ const sections = [
   {
     title: "Hosting and service providers",
     paragraphs: [
-      "The site is hosted on Vercel. Like any web host, Vercel processes standard request data, such as IP address, browser, and the page requested, to deliver pages and keep the service secure. Cloudflare provides our domain's DNS and email forwarding. We use these providers only to run the site.",
+      "Cloudflare hosts the site and provides our domain's DNS and email forwarding. Like any web host, it processes standard request data, such as IP address, browser, and the page requested, to deliver pages and keep the service secure. We keep a standby copy of the site on Vercel, which would process the same data if we had to switch to it. We use these providers only to run the site.",
     ],
   },
   {
@@ -93,7 +100,7 @@ const sections = [
   {
     title: "Changes",
     paragraphs: [
-      "If we add accounts or payments, we will update this policy before those features go live. The date at the top shows the latest version.",
+      "If we add accounts or other paid features, we will update this policy before those features go live. The date at the top shows the latest version.",
     ],
   },
 ];
@@ -107,7 +114,7 @@ export default function PrivacyPage() {
       <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-950">
         Privacy Policy
       </h1>
-      <p className="mt-4 text-sm text-gray-500">Last updated: December 14, 2026</p>
+      <p className="mt-4 text-sm text-gray-500">Last updated: December 25, 2026</p>
 
       <div className="mt-10 space-y-8 text-base leading-8 text-gray-700">
         {sections.map((section) => (

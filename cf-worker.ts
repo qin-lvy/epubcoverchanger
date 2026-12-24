@@ -1,6 +1,7 @@
 // Cloudflare entry point. Pages, images and scripts are static files that Cloudflare
 // serves without running this code; only /api/* and the cron trigger get here.
 // The handlers are the same files Vercel uses.
+import { POST as batchLicense } from "./src/app/api/batch/license/route.api";
 import { POST as feedback } from "./src/app/api/feedback/route.api";
 import { GET as keepAlive } from "./src/app/api/keep-alive/route.api";
 import { POST as proWaitlist } from "./src/app/api/pro-waitlist/route.api";
@@ -9,6 +10,7 @@ type Env = { ASSETS: { fetch(request: Request): Promise<Response> }; CRON_SECRET
 type Handler = (request: Request) => Promise<Response>;
 
 const routes: Record<string, { method: "GET" | "POST"; handler: Handler }> = {
+  "/api/batch/license": { method: "POST", handler: batchLicense },
   "/api/feedback": { method: "POST", handler: feedback },
   "/api/keep-alive": { method: "GET", handler: keepAlive },
   "/api/pro-waitlist": { method: "POST", handler: proWaitlist },

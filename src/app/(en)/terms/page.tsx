@@ -5,14 +5,14 @@ import { contactEmail, siteUrl } from "@/lib/localized-routes";
 export const metadata: Metadata = {
   title: "Terms of Service | EpubCoverChanger.com",
   description:
-    "Terms for using the free EPUB cover changer and EPUB metadata editor on EpubCoverChanger.com.",
+    "Terms for using the EPUB cover changer, batch mode and EPUB metadata editor on EpubCoverChanger.com.",
   alternates: { canonical: `${siteUrl}/terms` },
 };
 
 const sections = [
   {
     title: "Use of the tools",
-    body: "EpubCoverChanger.com offers free tools to change EPUB covers and edit EPUB metadata. By using the site, you agree to these terms. Use the tools only with files you own, have permission to edit, or are legally allowed to modify.",
+    body: "EpubCoverChanger.com offers free tools to change EPUB covers and edit EPUB metadata, and a paid batch mode for changing many covers at once. By using the site, you agree to these terms. Use the tools only with files you own, have permission to edit, or are legally allowed to modify.",
   },
   {
     title: "DRM-protected books",
@@ -31,12 +31,16 @@ const sections = [
     body: "We provide size presets based on each platform's published guidance, but stores and reading apps can change their requirements. Check the final EPUB on the platform where you plan to read or publish it.",
   },
   {
+    title: "Batch mode",
+    body: "Batch mode costs a one-time payment, shown on the batch page before you pay. The first 3 books are free in each browser so you can check it works for your files. Payment is handled by Dodo Payments, the merchant of record, which also charges any sales tax. The license key unlocks batch mode in any browser where you enter it; it is for your own use. If batch mode does not work for your books, contact us within 7 days of buying for a full refund. A refunded key stops working.",
+  },
+  {
     title: "Provided as is",
-    body: "The tools are free and provided \"as is\", without warranties of any kind. To the extent the law allows, we are not liable for lost data, lost profits, or any indirect damages arising from your use of the site.",
+    body: "The tools are provided \"as is\", without warranties of any kind. To the extent the law allows, we are not liable for lost data, lost profits, or any indirect damages arising from your use of the site.",
   },
   {
     title: "Changes",
-    body: "We may update these terms as the site changes, for example if accounts, paid features, or batch processing are added. The date at the top shows the latest version.",
+    body: "We may update these terms as the site changes, for example if accounts or other paid features are added. The date at the top shows the latest version.",
   },
 ];
 
@@ -49,7 +53,7 @@ export default function TermsPage() {
       <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-950">
         Terms of Service
       </h1>
-      <p className="mt-4 text-sm text-gray-500">Last updated: November 5, 2026</p>
+      <p className="mt-4 text-sm text-gray-500">Last updated: December 25, 2026</p>
 
       <div className="mt-10 space-y-8 text-base leading-8 text-gray-700">
         {sections.map((section) => (
