@@ -78,7 +78,7 @@ const articleSchema = {
   description,
   url: pageUrl,
   datePublished: "2026-11-30",
-  dateModified: "2026-12-29",
+  dateModified: "2026-12-31",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
@@ -180,9 +180,8 @@ export default function ChangeEpubCoverAppleBooksPage() {
           Everything runs in your browser, so the book is not uploaded.
         </p>
         <p>
-          To see what this step touches, we compared a public domain copy of{" "}
-          <em>Van Zorn</em> before and after it. Only two files inside the EPUB
-          were different: the cover image, and the package file, where the
+          To see what this step touches, we compared a public domain book before
+          and after it. Only two files inside the EPUB were different: the cover image, and the package file, where the
           modified date was updated. The chapters, styles and table of contents
           were identical.
         </p>
@@ -192,8 +191,8 @@ export default function ChangeEpubCoverAppleBooksPage() {
         <h2 className={h2}>Step 2: Remove the old copy from Books</h2>
         <p>
           Books does not swap the old version for the new one. When both files
-          of <em>Van Zorn</em> were imported on a Mac, the library showed two
-          books with the same title and author, one with each cover.
+          of our test book were imported on a Mac, the library showed two books
+          with the same title and author, one with each cover.
         </p>
         <div className="mx-auto max-w-md">
           <BlogFigure
