@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { siteUrl } from "@/lib/localized-routes";
 
@@ -76,7 +77,8 @@ const articleSchema = {
   headline: "How to change an EPUB cover in Apple Books",
   description,
   url: pageUrl,
-  dateModified: "2026-11-30",
+  datePublished: "2026-11-30",
+  dateModified: "2026-12-29",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: siteUrl },
 };
@@ -115,7 +117,7 @@ export default function ChangeEpubCoverAppleBooksPage() {
         How to change an EPUB cover in Apple Books
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Last updated: November 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
+        Last updated: December 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">
@@ -177,12 +179,35 @@ export default function ChangeEpubCoverAppleBooksPage() {
         <p>
           Everything runs in your browser, so the book is not uploaded.
         </p>
+        <p>
+          To see what this step touches, we compared a public domain copy of{" "}
+          <em>Van Zorn</em> before and after it. Only two files inside the EPUB
+          were different: the cover image, and the package file, where the
+          modified date was updated. The chapters, styles and table of contents
+          were identical.
+        </p>
       </section>
 
       <section className={body}>
         <h2 className={h2}>Step 2: Remove the old copy from Books</h2>
         <p>
-          If the old version stays in your library, Books keeps showing it. On
+          Books does not swap the old version for the new one. When both files
+          of <em>Van Zorn</em> were imported on a Mac, the library showed two
+          books with the same title and author, one with each cover.
+        </p>
+        <div className="mx-auto max-w-md">
+          <BlogFigure
+            src="/blog/apple-books-old-and-new-cover.webp"
+            width={760}
+            height={590}
+            alt="An Apple Books library on a Mac with two copies of Van Zorn side by side, one with a beige cover and one with a navy cover."
+          >
+            The same book imported twice: Books 8.1 on macOS 26.3 kept both
+            copies.
+          </BlogFigure>
+        </div>
+        <p>
+          So remove the old copy. On
           a Mac, Apple&apos;s guide says to go to your library, click the More
           button on the book, click <strong>Remove</strong> and pick an option
           <Cite n={3} />. Choose <strong>Remove Everywhere</strong> if you want
@@ -201,8 +226,18 @@ export default function ChangeEpubCoverAppleBooksPage() {
           In Books, choose <strong>File &gt; Import</strong>, select the new
           EPUB and click <strong>Import</strong>. You can also drag the file
           into your library
-          <Cite n={2} />.
+          <Cite n={2} />. The new cover should be on the shelf right away.
         </p>
+        <div className="mx-auto max-w-xs">
+          <BlogFigure
+            src="/blog/apple-books-new-cover-library.webp"
+            width={400}
+            height={590}
+            alt="Van Zorn in an Apple Books library on a Mac, showing the new navy cover with thin white strips on the left and right."
+          >
+            The new cover in the Books library after importing the file.
+          </BlogFigure>
+        </div>
         <h3 className={h3}>On iPhone or iPad</h3>
         <p>
           Save the new EPUB to the Files app, open it there, tap the Share
@@ -225,7 +260,18 @@ export default function ChangeEpubCoverAppleBooksPage() {
           color, and caps images inside an EPUB at 5.6 million pixels (width
           times height)
           <Cite n={5} />. A 1600 x 2400 image stays well under that and has a
-          common 2:3 book shape. If you also sell the book on the
+          common 2:3 book shape.
+        </p>
+        <p>
+          Look closely at the picture above and you will see a thin white strip
+          on each side of the cover. That artwork was a little narrower than
+          2:3 and was saved with <strong>Fit entire image</strong>, which keeps
+          the whole picture and fills the gap with a background color. Choose{" "}
+          <strong>Fill cover</strong> in the cover changer, or start with a 2:3
+          image, and the cover reaches the edges.
+        </p>
+        <p>
+          If you also sell the book on the
           Apple Books Store, the separate store cover should be at least 1400
           pixels on its shorter side
           <Cite n={6} />. Our{" "}
