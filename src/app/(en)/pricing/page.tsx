@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Pricing: Free Cover Changer, $2.99 Batch Mode | Epub Cover Changer",
+  title: "Pricing: Free, $2.99 Batch Mode | Epub Cover Changer",
   description:
     "Changing one EPUB cover at a time is free, with no account, watermark or upload. Batch mode for many books at once is $2.99 once. Compare with calibre and Sigil.",
   alternates: { canonical: "https://epubcoverchanger.com/pricing" },
