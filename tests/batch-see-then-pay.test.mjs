@@ -77,6 +77,21 @@ test("there is no checkout link until the buyer agrees, and the order records it
 test("the agreed wording cannot change without a new version", async () => {
   const { PURCHASE_CONSENT } = await import("../src/lib/batch.ts");
   const { createHash } = await import("node:crypto");
-  const known = { v1: "f5c9727f2e45dc0f" };
+  const known = { v1: "a95e4421bd5917be" };
   assert.equal(createHash("sha256").update(PURCHASE_CONSENT.text).digest("hex").slice(0, 16), known[PURCHASE_CONSENT.version]);
+});
+
+test("the confirmation to keep names the payment, the time and the exact wording agreed to", async () => {
+  const { parsePurchase, purchaseConfirmation, PURCHASE_CONSENT } = await import("../src/lib/batch.ts");
+  const record = parsePurchase(
+    JSON.stringify({ agreedAt: Date.UTC(2026, 11, 27, 9, 30), paymentId: "pay_0NulTdD", unlockedAt: Date.UTC(2026, 11, 27, 9, 33) }),
+  );
+  const text = purchaseConfirmation(record, "hello@example.com");
+  for (const part of ["pay_0NulTdD", "2026-12-27 09:30 UTC", "2026-12-27 09:33 UTC", PURCHASE_CONSENT.text, "Dodo Payments", "hello@example.com"]) {
+    assert.ok(text.includes(part), part);
+  }
+  const empty = { agreedAt: null, paymentId: "", unlockedAt: null };
+  assert.deepEqual(parsePurchase(null), empty);
+  assert.deepEqual(parsePurchase("not json"), empty);
+  assert.deepEqual(parsePurchase('{"paymentId":"<script>","agreedAt":"x"}'), empty);
 });

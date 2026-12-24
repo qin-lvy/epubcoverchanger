@@ -7,10 +7,12 @@ import Link from "next/link";
 import { captureEvent } from "@/lib/analytics";
 import {
   BATCH_LICENSE_KEY,
+  BATCH_PURCHASE_KEY,
   BATCH_USED_KEY,
   checkoutHref,
   checkoutOutcome,
   cleanLicenseKey,
+  cleanPaymentId,
   consentedCheckoutHref,
   downloadableBooks,
   FREE_BATCH_BOOKS,
@@ -18,14 +20,18 @@ import {
   type LicenseVerdict,
   MAX_BATCH_BOOKS,
   pairByFileName,
+  parsePurchase,
   parseUsedCount,
   PURCHASE_CONSENT,
+  purchaseConfirmation,
+  type PurchaseRecord,
   readCheckoutReturn,
   uniqueName,
 } from "@/lib/batch";
 import { finishedBookProblem } from "@/lib/batch-check";
 import { clearSession, loadSession, saveSession } from "@/lib/batch-session";
 import { setBatchUnlocked } from "@/lib/batch-unlock";
+import { contactEmail } from "@/lib/localized-routes";
 import { loadCoverImage } from "@/lib/cover-image-load";
 import {
   centerTransform,
@@ -111,6 +117,12 @@ function writeStorage(key: string, value: string | null) {
   }
 }
 
+function updatePurchase(change: Partial<PurchaseRecord>): PurchaseRecord {
+  const record = { ...parsePurchase(readStorage(BATCH_PURCHASE_KEY)), ...change };
+  writeStorage(BATCH_PURCHASE_KEY, JSON.stringify(record));
+  return record;
+}
+
 const DODO_API_BASE = process.env.NEXT_PUBLIC_DODO_LICENSE_API_BASE || "https://live.dodopayments.com";
 
 async function askLicense(url: string, body: object, timeoutMs: number): Promise<LicenseVerdict> {
@@ -184,6 +196,8 @@ export default function BatchCoverTool() {
   const consentBox = useRef<HTMLInputElement>(null);
   const [agreedAt, setAgreedAt] = useState<number | null>(null);
   const [consentMissing, setConsentMissing] = useState(false);
+  // Set once a purchase made in this browser is unlocked: the buyer can keep a copy of the confirmation.
+  const [purchase, setPurchase] = useState<PurchaseRecord | null>(null);
 
   const checkoutBase = process.env.NEXT_PUBLIC_DODO_CHECKOUT_URL;
   const portalUrl = process.env.NEXT_PUBLIC_DODO_PORTAL_URL ?? "";
@@ -202,6 +216,8 @@ export default function BatchCoverTool() {
       setBatchUnlocked(true);
       setLicense("unlocked");
       setPaid("no");
+      const record = parsePurchase(readStorage(BATCH_PURCHASE_KEY));
+      if (record.paymentId) setPurchase(record.unlockedAt ? record : updatePurchase({ unlockedAt: Date.now() }));
       setLicenseMessage("Batch mode is unlocked in this browser. Thank you!");
       captureEvent("batch_unlocked", { via });
       return;
@@ -224,6 +240,8 @@ export default function BatchCoverTool() {
     const returned = readCheckoutReturn(window.location.search);
     const outcome = checkoutOutcome(window.location.search);
     const params = new URLSearchParams(window.location.search);
+    const paymentId = cleanPaymentId(params.get("payment_id"));
+    if (paymentId && outcome !== "failed") updatePurchase({ paymentId, unlockedAt: null });
     if (params.has("license_key") || params.has("payment_id") || params.has("email")) {
       // Never leave the key or the buyer's email in the address bar or history.
       window.history.replaceState(null, "", window.location.pathname);
@@ -526,6 +544,8 @@ export default function BatchCoverTool() {
       const stored = readStorage(BATCH_LICENSE_KEY);
       if (stored && (await checkLicense(stored)) === "invalid") {
         writeStorage(BATCH_LICENSE_KEY, null);
+        writeStorage(BATCH_PURCHASE_KEY, null);
+        setPurchase(null);
         setBatchUnlocked(false);
         setLicense("none");
         setLicenseMessage("The key in this browser no longer works, for example because the purchase was refunded.");
@@ -910,7 +930,13 @@ export default function BatchCoverTool() {
                       type="checkbox"
                       checked={agreedAt !== null}
                       onChange={(e) => {
-                        setAgreedAt(e.target.checked ? Date.now() : null);
+                        const at = e.target.checked ? Date.now() : null;
+                        setAgreedAt(at);
+                        // Kept in this browser for the confirmation shown after the payment.
+                        writeStorage(
+                          BATCH_PURCHASE_KEY,
+                          at === null ? null : JSON.stringify({ agreedAt: at, paymentId: "", unlockedAt: null }),
+                        );
                         setConsentMissing(false);
                       }}
                       aria-invalid={consentMissing}
@@ -1058,6 +1084,28 @@ export default function BatchCoverTool() {
         )}
       </details>
       {licenseMessage && <p className="mt-3 text-sm text-gray-800" role="status">{licenseMessage}</p>}
+      {purchase && (
+        <section aria-label="Purchase confirmation" className="mt-4 rounded-xl border border-gray-300 p-4 text-sm leading-6 text-gray-800">
+          <p className="font-semibold text-gray-950">Your purchase is confirmed</p>
+          <p className="mt-1">
+            Payment ID <span className="break-all">{purchase.paymentId}</span>. Before paying, you asked for your books to
+            be unlocked at once and confirmed that you then lose any right to withdraw from the purchase. If a file does
+            not open or its new cover is missing, you still get your money back.
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              void saveBlob(
+                new Blob([purchaseConfirmation(purchase, contactEmail)], { type: "text/plain;charset=utf-8" }),
+                "epub-cover-changer-purchase.txt",
+              )
+            }
+            className="mt-2 font-medium text-primary underline"
+          >
+            Save this confirmation
+          </button>
+        </section>
+      )}
     </div>
   );
 }
