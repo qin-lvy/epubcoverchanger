@@ -80,13 +80,22 @@ export default function Home() {
       <StunningQuality />
       <HowItWorks />
       <section className="px-6 pb-4">
-        <p className="mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-gray-50 px-6 py-4 text-center text-base text-gray-700">
-          Need to fix the title, author or language too? Try our free{" "}
-          <Link href="/epub-metadata-editor" className="font-medium text-primary hover:underline">
-            EPUB editor for metadata
-          </Link>
-          , also right in your browser.
-        </p>
+        <div className="mx-auto max-w-3xl space-y-2 rounded-2xl border border-gray-200 bg-gray-50 px-6 py-4 text-center text-base text-gray-700">
+          <p>
+            Need to fix the title, author or language too? Try our free{" "}
+            <Link href="/epub-metadata-editor" className="font-medium text-primary hover:underline">
+              EPUB editor for metadata
+            </Link>
+            , also right in your browser.
+          </p>
+          <p>
+            Many books to change?{" "}
+            <Link href="/batch" className="font-medium text-primary hover:underline">
+              Batch mode
+            </Link>{" "}
+            does them in one run: the first 3 books are free, then $2.99 once. Changing one book at a time stays free.
+          </p>
+        </div>
       </section>
       <FAQ />
       <FeedbackSection />

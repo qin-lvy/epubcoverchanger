@@ -38,3 +38,11 @@ for (const [page, pattern] of Object.entries(builtPages)) {
     assert.doesNotMatch(html, pattern);
   });
 }
+
+test("only the English home page links to batch mode, once", { skip: !existsSync(new URL("../out/index.html", import.meta.url)) && "run cf:build first" }, async () => {
+  const links = async (page) =>
+    ((await readFile(new URL(`../out/${page}`, import.meta.url), "utf8")).match(/<a [^>]*href="\/batch"/g) ?? []).length;
+  assert.equal(await links("index.html"), 1);
+  assert.equal(await links("pt.html"), 0);
+  assert.equal(await links("es.html"), 0);
+});
