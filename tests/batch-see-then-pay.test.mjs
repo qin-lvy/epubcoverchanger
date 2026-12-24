@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { checkoutOutcome, downloadableBooks, isSessionFresh, SESSION_MAX_AGE_MS } from "../src/lib/batch.ts";
+import { finishedBookProblem } from "../src/lib/batch-check.ts";
+
+const book = (id, downloaded = false) => ({ id, downloaded });
+const ids = (list) => list.map((b) => b.id);
+
+test("without paying, only the free books left can be downloaded, each once", () => {
+  const made = ["a", "b", "c", "d", "e"].map((id) => book(id));
+  assert.deepEqual(ids(downloadableBooks(made, 0, false)), ["a", "b", "c"]);
+  assert.deepEqual(ids(downloadableBooks(made, 2, false)), ["a"]);
+  assert.deepEqual(downloadableBooks(made, 3, false), []);
+  assert.deepEqual(ids(downloadableBooks([book("a", true), book("b")], 1, false)), ["b"]);
+});
+
+test("a buyer can download everything, including books taken for free before", () => {
+  const made = [book("a", true), book("b", true), book("c")];
+  assert.deepEqual(ids(downloadableBooks(made, 3, true)), ["a", "b", "c"]);
+});
+
+test("books kept for checkout come back for a day, then expire", () => {
+  const now = 1_800_000_000_000;
+  assert.equal(isSessionFresh(now - 1000, now), true);
+  assert.equal(isSessionFresh(now - SESSION_MAX_AGE_MS, now), false);
+  assert.equal(isSessionFresh(now + 5000, now), false);
+  assert.equal(isSessionFresh(Number.NaN, now), false);
+});
+
+test("nobody back from checkout is asked to pay twice", () => {
+  assert.equal(checkoutOutcome("?payment_id=p&status=succeeded&license_key=K"), "key");
+  assert.equal(checkoutOutcome("?payment_id=p&status=succeeded"), "pending");
+  assert.equal(checkoutOutcome("?payment_id=p&status=processing"), "pending");
+  assert.equal(checkoutOutcome("?payment_id=p&status=failed"), "failed");
+  assert.equal(checkoutOutcome(""), null);
+  assert.equal(checkoutOutcome("?utm_source=x"), null);
+});
+
+const blob = (text) => new Blob([text]);
+const original = { names: ["mimetype", "a.xhtml", "cover.jpg"], cover: blob("old") };
+
+test("a finished book with the new cover and every file passes", async () => {
+  assert.equal(await finishedBookProblem(original, { names: original.names, cover: blob("new") }, blob("new")), null);
+  // Converted on the way in (for example to PNG): different bytes from the image chosen.
+  assert.equal(await finishedBookProblem(original, { names: original.names, cover: blob("new-png") }, blob("new")), null);
+  // The book had no cover and gained one.
+  const bare = { names: ["mimetype", "a.xhtml"], cover: null };
+  assert.equal(await finishedBookProblem(bare, { names: original.names, cover: blob("new") }, blob("new")), null);
+});
+
+test("choosing the image the book already had is not an error", async () => {
+  assert.equal(await finishedBookProblem(original, original, blob("old")), null);
+});
+
+test("a finished book without the new cover, or with a file missing, is reported", async () => {
+  const chosen = blob("new");
+  assert.match(await finishedBookProblem(original, { names: original.names, cover: null }, chosen), /could not be added/);
+  assert.match(await finishedBookProblem(original, original, chosen), /old cover/);
+  assert.match(
+    await finishedBookProblem(original, { names: ["mimetype", "cover.jpg"], cover: chosen }, chosen),
+    /incomplete/,
+  );
+});

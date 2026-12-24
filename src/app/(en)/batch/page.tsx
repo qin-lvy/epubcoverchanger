@@ -8,7 +8,7 @@ import { checkoutHref, FREE_BATCH_BOOKS, MAX_BATCH_BOOKS } from "@/lib/batch";
 
 const pageUrl = "https://epubcoverchanger.com/batch";
 const title = "Batch EPUB Covers: Change Many Book Covers at Once | Epub Cover Changer";
-const description = `Drop in your EPUBs and cover images. Matching names pair themselves, the rest you pick from a list, then download one zip. $2.99 once, first ${FREE_BATCH_BOOKS} books free, nothing uploaded.`;
+const description = `Drop in your EPUBs and cover images. See every finished cover first, then download one zip. $2.99 once, first ${FREE_BATCH_BOOKS} books free, nothing uploaded.`;
 
 // Nobody searches for this; people reach it from the cover changer. Kept out of
 // search results and the sitemap so it never competes with the home page.
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 const included = [
   "Books and covers pair by file name; pick the rest from a list",
   "One screen size and fit for every book",
+  "See every finished cover before you pay",
   "Every book downloaded in one zip",
   "No account, no subscription",
 ];
@@ -64,13 +65,15 @@ const faqs: { question: string; answer: ReactNode }[] = [
   },
   {
     question: "What about DRM-protected books?",
-    answer: `They cannot be changed. Books bought from a store usually have DRM; they are marked in the list as soon as you add them and are skipped. Try your own books with the ${FREE_BATCH_BOOKS} free ones before you pay.`,
+    answer: `They cannot be changed. Books bought from a store usually have DRM; they are marked in the list as soon as you add them, and are never part of what you pay for.`,
   },
   {
     question: "Are my books uploaded?",
     answer: (
       <>
-        No. Books and images are read, rebuilt and zipped inside your browser. We count anonymous events such as “a run
+        No. Books and images are read, rebuilt and zipped inside your browser. If you go to the payment page, your
+        browser keeps them on your device so they are still here when you come back; that copy is deleted once you have
+        downloaded everything. We count anonymous events such as “a run
         finished with 12 books”, never file names or contents. When you buy, you pay on Dodo Payments&apos; checkout
         page; Dodo shares your email address and the order with us, never your card details. See the{" "}
         <Link href="/privacy" className={linkClass}>
@@ -86,14 +89,19 @@ const faqs: { question: string; answer: ReactNode }[] = [
       "The key comes by email from Dodo Payments, our payment provider. Enter it under “Already paid? Enter your key” in any browser. If you lose the email, use “Find it with your purchase email” next to the key box: Dodo sends a sign-in link to the address you paid with, and your key is listed there.",
   },
   {
+    question: "What do I see before I pay?",
+    answer: `Everything except the full download. All your books are made first, for free. Each finished file is opened again to check that the new cover is in it, and the list shows that cover. You can download the first ${FREE_BATCH_BOOKS} books free and open them on your own reader. A book that cannot be changed says why and is left out.`,
+  },
+  {
     question: "Can I get a refund?",
     answer: (
       <>
-        Yes. If batch mode does not work for your books,{" "}
+        Yes, in full, if a file you downloaded does not open or the new cover is missing from it.{" "}
         <Link href="/contact" className={linkClass}>
-          contact us
+          Write to us
         </Link>{" "}
-        within 7 days of buying and you get your money back. Once refunded, the key stops working.
+        within 7 days of buying. We do not refund a purchase that worked only because you changed your mind, unless the
+        law where you live gives you that right. Once refunded, the key stops working.
       </>
     ),
   },
@@ -109,8 +117,8 @@ export default function BatchPage() {
           Change covers in many EPUBs at once
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-pretty text-gray-600">
-          Add your books and their cover images, check each pairing, and download every book in one zip. Nothing is
-          uploaded.
+          Add your books and their cover images, look through the finished covers, and download every book in one zip.
+          Nothing is uploaded.
         </p>
       </div>
 
@@ -143,6 +151,7 @@ export default function BatchPage() {
               {buyHref ? (
                 <a
                   href={buyHref}
+                  data-batch-checkout
                   className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3 sm:w-auto font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   Unlock batch mode for $2.99
@@ -154,8 +163,8 @@ export default function BatchPage() {
               )}
             </div>
             <p className="mt-4 text-sm leading-6 text-gray-600">
-              The first {FREE_BATCH_BOOKS} books are free, so you can check your books work before paying. 7‑day refund.
-              Paid through Dodo Payments, our merchant of record; your card statement shows a name starting with DODOPAY.
+              You see every finished cover before you pay, and the first {FREE_BATCH_BOOKS} books are free to download.
+              Full refund within 7 days if a file does not open or its new cover is missing. Paid through Dodo Payments, our merchant of record; your card statement shows a name starting with DODOPAY.
             </p>
             <p className="mt-3 text-sm text-gray-600">
               Already paid?{" "}

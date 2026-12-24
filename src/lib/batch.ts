@@ -1,7 +1,7 @@
 // Pure helpers for the batch cover page (/batch): pairing books with cover
 // images by file name, the free allowance, and reading the checkout return.
 
-/** Books a browser can change in batch mode before it has to unlock. */
+/** Finished books a browser can download in batch mode before it has to unlock. */
 export const FREE_BATCH_BOOKS = 3;
 /** Books handled in one run; keeps memory use sane on phones. */
 export const MAX_BATCH_BOOKS = 200;
@@ -53,6 +53,20 @@ export function allowedBooks(wanted: number, usedFree: number, unlocked: boolean
   return Math.max(0, Math.min(wanted, FREE_BATCH_BOOKS - Math.max(0, usedFree)));
 }
 
+/** The finished books this visitor may download now: all of them once unlocked, else the free ones left. */
+export function downloadableBooks<T extends { downloaded: boolean }>(made: T[], usedFree: number, unlocked: boolean): T[] {
+  if (unlocked) return made;
+  const waiting = made.filter((book) => !book.downloaded);
+  return waiting.slice(0, allowedBooks(waiting.length, usedFree, false));
+}
+
+/** Books kept in the browser during checkout are brought back for one day. */
+export const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+export function isSessionFresh(savedAt: number, now: number): boolean {
+  return Number.isFinite(savedAt) && savedAt <= now && now - savedAt < SESSION_MAX_AGE_MS;
+}
+
 /** Reads a stored counter, treating anything odd as zero. */
 export function parseUsedCount(raw: string | null): number {
   const value = Number.parseInt(raw ?? "", 10);
@@ -77,6 +91,19 @@ export function readCheckoutReturn(search: string): CheckoutReturn {
   const first = (params.get("license_key") ?? "").split(",")[0];
   const licenseKey = cleanLicenseKey(first);
   return licenseKey ? { licenseKey } : null;
+}
+
+/**
+ * What to tell someone back from checkout without a key. "pending": the money is on its
+ * way (a bank transfer takes days) or the key only comes by email, so they must not be
+ * asked to pay again. "failed": no payment was made.
+ */
+export function checkoutOutcome(search: string): "key" | "pending" | "failed" | null {
+  if (readCheckoutReturn(search)) return "key";
+  const params = new URLSearchParams(search);
+  const status = params.get("status");
+  if (!status || !params.has("payment_id")) return null;
+  return status === "succeeded" || status === "processing" ? "pending" : "failed";
 }
 
 /** Gives every file in the zip a different name: "Book.epub", "Book (2).epub", … */

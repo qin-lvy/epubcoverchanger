@@ -3,13 +3,15 @@
 import JSZip from "jszip";
 import { AlertTriangle, BookOpen, CheckCircle2, Download, ImagePlus, Loader2, Lock, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import { captureEvent } from "@/lib/analytics";
 import {
-  allowedBooks,
   BATCH_LICENSE_KEY,
   BATCH_USED_KEY,
   checkoutHref,
+  checkoutOutcome,
   cleanLicenseKey,
+  downloadableBooks,
   FREE_BATCH_BOOKS,
   MAX_BATCH_BOOKS,
   pairByFileName,
@@ -19,6 +21,8 @@ import {
   licenseVerdict,
   type LicenseVerdict,
 } from "@/lib/batch";
+import { finishedBookProblem } from "@/lib/batch-check";
+import { clearSession, loadSession, saveSession } from "@/lib/batch-session";
 import { setBatchUnlocked } from "@/lib/batch-unlock";
 import { loadCoverImage } from "@/lib/cover-image-load";
 import {
@@ -26,6 +30,7 @@ import {
   COVER_EDITOR_DISPLAY_WIDTH,
   exportPositionedCover,
   FREE_SIZES,
+  getBlobDimensions,
   getImageDimensions,
   type CoverBackground,
   type CoverFitMode,
@@ -42,6 +47,11 @@ import {
 const MAX_EPUB_FILE_SIZE = 100 * 1024 * 1024;
 // Start a new zip part past this much output, so a big library does not exhaust a phone's memory.
 const ZIP_PART_BYTES = 300 * 1024 * 1024;
+// Finished books kept in memory for the download; past this they are made again when downloaded.
+const KEEP_BYTES = 300 * 1024 * 1024;
+
+/** A reason that can be shown next to the book as it is. */
+class BookProblem extends Error {}
 
 type BookStatus = "checking" | "ready" | "error" | "working" | "done" | "failed";
 
@@ -50,7 +60,13 @@ interface BatchBook {
   file: File;
   status: BookStatus;
   message?: string;
+  /** The cover the book came with. */
+  oldCover?: Blob | null;
   coverUrl?: string;
+  /** The cover read back out of the finished book. */
+  newCover?: Blob | null;
+  newCoverUrl?: string;
+  downloaded: boolean;
   imageId: string | null;
 }
 
@@ -60,7 +76,18 @@ interface BatchImage {
   url: string;
 }
 
+/** A finished or failed book whose cover choice changed has to be made again. */
+function remake(book: BatchBook): BatchBook {
+  if (book.status !== "done" && book.status !== "failed") return book;
+  return { ...book, status: "ready", message: undefined, newCover: null, newCoverUrl: undefined, downloaded: false };
+}
+
 type LicenseState = "none" | "checking" | "unlocked";
+
+const primaryButton =
+  "inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton =
+  "inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-900 hover:border-gray-400 disabled:cursor-not-allowed disabled:opacity-50";
 
 let nextId = 0;
 const newId = () => `b${Date.now().toString(36)}${(nextId += 1)}`;
@@ -136,7 +163,16 @@ export default function BatchCoverTool() {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [notice, setNotice] = useState("");
-  const [showUnlock, setShowUnlock] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // Set when this browser cannot keep the books during checkout.
+  const [cannotKeep, setCannotKeep] = useState(false);
+  // Paid, but not unlocked yet: the key could not be checked, or the payment is still on its way.
+  // While this is set the page never offers to pay again.
+  const [paid, setPaid] = useState<"no" | "unchecked" | "pending">("no");
+  const [restored, setRestored] = useState(false);
+  const finishedPanel = useRef<HTMLElement>(null);
+  // Finished files by book id; a book missing here is made again when downloaded.
+  const finished = useRef(new Map<string, File>());
   const rowPickerTarget = useRef<string | null>(null);
   const rowPicker = useRef<HTMLInputElement>(null);
   const bookInputId = useId();
@@ -147,6 +183,7 @@ export default function BatchCoverTool() {
   const portalUrl = process.env.NEXT_PUBLIC_DODO_PORTAL_URL ?? "";
 
   const licenseDetails = useRef<HTMLDetailsElement>(null);
+  const urls = useRef<string[]>([]);
 
   const unlock = useCallback(async (rawKey: string, via: "return" | "manual") => {
     const key = cleanLicenseKey(rawKey);
@@ -158,12 +195,13 @@ export default function BatchCoverTool() {
       writeStorage(BATCH_LICENSE_KEY, key);
       setBatchUnlocked(true);
       setLicense("unlocked");
-      setShowUnlock(false);
+      setPaid("no");
       setLicenseMessage("Batch mode is unlocked in this browser. Thank you!");
       captureEvent("batch_unlocked", { via });
       return;
     }
     setLicense("none");
+    if (via === "return") setPaid(result === "unavailable" ? "unchecked" : "no");
     // Keep the key on screen so a buyer back from checkout can simply try again.
     setLicenseInput(key);
     if (licenseDetails.current) licenseDetails.current.open = true;
@@ -178,14 +216,76 @@ export default function BatchCoverTool() {
   // Pick up a key handed back by the checkout page.
   useEffect(() => {
     const returned = readCheckoutReturn(window.location.search);
+    const outcome = checkoutOutcome(window.location.search);
     const params = new URLSearchParams(window.location.search);
     if (params.has("license_key") || params.has("payment_id") || params.has("email")) {
       // Never leave the key or the buyer's email in the address bar or history.
       window.history.replaceState(null, "", window.location.pathname);
     }
     // Checked after this render, not inside it.
-    if (returned) void Promise.resolve().then(() => unlock(returned.licenseKey, "return"));
+    void Promise.resolve().then(() => {
+      if (returned) return unlock(returned.licenseKey, "return");
+      if (outcome === "pending") {
+        setPaid("pending");
+        setLicenseMessage(
+          "Your payment is still on its way, so there is no need to pay again. Dodo Payments emails you a key when it arrives; enter it above.",
+        );
+        if (licenseDetails.current) licenseDetails.current.open = true;
+      } else if (outcome === "failed") {
+        setLicenseMessage("The payment did not go through.");
+      }
+    });
   }, [unlock]);
+
+  // Bring back the books kept while the visitor was on the payment page.
+  useEffect(() => {
+    let gone = false;
+    void loadSession().then((saved) => {
+      if (gone || !saved || saved.books.length === 0) return;
+      const url = (blob: Blob | null) => {
+        if (!blob) return undefined;
+        const made = URL.createObjectURL(blob);
+        urls.current.push(made);
+        return made;
+      };
+      setSizeId(saved.sizeId);
+      setFitMode(saved.fitMode);
+      setBackground(saved.background);
+      const savedImages = saved.images.map((image) => ({ ...image, url: url(image.file) as string }));
+      const savedBooks = saved.books.map(
+        ({ made, ...book }): BatchBook => ({
+          ...book,
+          status: made ? "done" : "ready",
+          coverUrl: url(book.oldCover),
+          newCoverUrl: url(book.newCover),
+        }),
+      );
+      setImages((current) => [...savedImages, ...current]);
+      setBooks((current) => [...savedBooks, ...current]);
+      setRestored(true);
+      setNotice(`Your ${saved.books.length} book${saved.books.length === 1 ? " is" : "s are"} back.`);
+      captureEvent("batch_books_restored", { count: saved.books.length });
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
+
+  // Someone back from checkout wants the download, not the top of the page.
+  useEffect(() => {
+    if (restored) finishedPanel.current?.scrollIntoView({ block: "center" });
+  }, [restored]);
+
+  // Paid in another tab: this one unlocks as well, with its books still in place.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== BATCH_LICENSE_KEY || !event.newValue) return;
+      setBatchUnlocked(true);
+      setLicense("unlocked");
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   // "Already paid?" links elsewhere on the page point at #license: open the key form.
   useEffect(() => {
@@ -208,7 +308,6 @@ export default function BatchCoverTool() {
   }, []);
 
   // Free object URLs when the page goes away.
-  const urls = useRef<string[]>([]);
   useEffect(() => () => urls.current.forEach((url) => URL.revokeObjectURL(url)), []);
   const track = (url: string) => {
     urls.current.push(url);
@@ -241,6 +340,7 @@ export default function BatchCoverTool() {
         id: newId(),
         file,
         status: "checking",
+        downloaded: false,
         imageId: null,
       }));
       if (added.length === 0) return;
@@ -258,6 +358,7 @@ export default function BatchCoverTool() {
               ? { status: "error", message: "DRM-protected, cannot be changed" }
               : {
                   status: "ready",
+                  oldCover: result.coverBlob,
                   coverUrl: result.coverBlob ? track(URL.createObjectURL(result.coverBlob)) : undefined,
                 };
           } catch {
@@ -284,7 +385,7 @@ export default function BatchCoverTool() {
       setImages(nextImages);
       setBooks((current) => {
         const withTarget = forBookId
-          ? current.map((b) => (b.id === forBookId ? { ...b, imageId: added[0].id } : b))
+          ? current.map((b) => (b.id === forBookId ? remake({ ...b, imageId: added[0].id }) : b))
           : current;
         return autoPair(withTarget, nextImages);
       });
@@ -293,9 +394,20 @@ export default function BatchCoverTool() {
   );
 
   const setBookImage = (bookId: string, imageId: string | null) =>
-    setBooks((current) => current.map((b) => (b.id === bookId ? { ...b, imageId } : b)));
+    setBooks((current) => current.map((b) => (b.id === bookId ? remake({ ...b, imageId }) : b)));
 
-  const removeBook = (bookId: string) => setBooks((current) => current.filter((b) => b.id !== bookId));
+  const removeBook = (bookId: string) => {
+    finished.current.delete(bookId);
+    setBooks((current) => current.filter((b) => b.id !== bookId));
+  };
+
+  /** A new size, fit or border applies to every book, so finished ones are made again. */
+  const changeSetting = (apply: () => void) => {
+    apply();
+    finished.current.clear();
+    setBooks((current) => current.map(remake));
+    setNotice("");
+  };
 
   const fillUnpaired = (imageId: string) =>
     setBooks((current) =>
@@ -303,118 +415,227 @@ export default function BatchCoverTool() {
     );
 
   const clearAll = () => {
+    finished.current.clear();
+    void clearSession();
     setBooks([]);
     setImages([]);
     setNotice("");
+    setCannotKeep(false);
     setProgress({ done: 0, total: 0 });
   };
 
-  const readyBooks = books.filter((b) => b.imageId && (b.status === "ready" || b.status === "failed"));
   const unlocked = license === "unlocked";
-  const canRunNow = allowedBooks(readyBooks.length, usedFree, unlocked);
+  const toMake = books.filter((b) => b.imageId && b.status === "ready");
+  const failedBooks = books.filter((b) => b.imageId && b.status === "failed");
+  const made = books.filter((b) => b.status === "done");
+  const downloadable = downloadableBooks(made, usedFree, unlocked);
 
-  const run = useCallback(async () => {
-    const queue = books.filter((b) => b.imageId && (b.status === "ready" || b.status === "failed"));
+  /** Makes one book with its new cover, then opens the finished file again to check it. */
+  const buildBook = useCallback(
+    async (book: BatchBook): Promise<{ file: File; cover: Blob }> => {
+      const image = images.find((i) => i.id === book.imageId);
+      if (!image) throw new BookProblem("No cover image chosen");
+      const size = FREE_SIZES.find((s) => s.id === sizeId) ?? FREE_SIZES[0];
+      const filesIn = (zip: JSZip) => Object.keys(zip.files).filter((name) => !zip.files[name].dir);
+
+      const { zip, coverPath, coverBlob } = await extractCover(book.file);
+      const original = { names: filesIn(zip), cover: coverBlob };
+      const { file: coverImage, dimensions } = await loadCoverImage(image.file, getImageDimensions);
+      let coverFile: File = coverImage;
+      if (size.width > 0 && size.height > 0) {
+        const display = {
+          width: COVER_EDITOR_DISPLAY_WIDTH,
+          height: Math.round((COVER_EDITOR_DISPLAY_WIDTH * size.height) / size.width),
+        };
+        coverFile = await exportPositionedCover({
+          file: coverImage,
+          targetWidth: size.width,
+          targetHeight: size.height,
+          transform: centerTransform(fitMode, dimensions, display, background),
+          displayWidth: COVER_EDITOR_DISPLAY_WIDTH,
+          mimeType: "image/jpeg",
+        });
+      }
+      const result = await generateUpdatedEpub(zip, coverPath, coverFile, book.file.name);
+      if (!result.success || !result.file) throw new Error(result.error ?? "Could not build the EPUB");
+
+      const after = await extractCover(result.file);
+      const problem = await finishedBookProblem(original, { names: filesIn(after.zip), cover: after.coverBlob }, coverFile);
+      if (problem || !after.coverBlob) throw new BookProblem(problem ?? "The new cover could not be added");
+      await getBlobDimensions(after.coverBlob);
+      return { file: result.file, cover: after.coverBlob };
+    },
+    [background, fitMode, images, sizeId],
+  );
+
+  const failure = (error: unknown) =>
+    error instanceof BookProblem
+      ? error.message
+      : error instanceof Error && /image/i.test(error.message)
+        ? "The cover image could not be read"
+        : "Could not change this book";
+
+  /** Makes every book that has an image. Free for any number; paying is only for the download. */
+  const make = async (queue: BatchBook[]) => {
     if (queue.length === 0) return;
+    setRunning(true);
+    setNotice("");
+    setProgress({ done: 0, total: queue.length });
+    let kept = [...finished.current.values()].reduce((sum, file) => sum + file.size, 0);
+    let succeeded = 0;
+    for (const book of queue) {
+      setBooks((current) => current.map((b) => (b.id === book.id ? { ...b, status: "working", message: undefined } : b)));
+      let update: Partial<BatchBook>;
+      try {
+        const { file, cover } = await buildBook(book);
+        if (kept + file.size <= KEEP_BYTES) {
+          finished.current.set(book.id, file);
+          kept += file.size;
+        }
+        succeeded += 1;
+        update = { status: "done", newCover: cover, newCoverUrl: track(URL.createObjectURL(cover)), downloaded: false };
+      } catch (error) {
+        update = { status: "failed", message: failure(error) };
+      }
+      setBooks((current) => current.map((b) => (b.id === book.id ? { ...b, ...update } : b)));
+      setProgress((p) => ({ ...p, done: p.done + 1 }));
+    }
+    setRunning(false);
+    const failed = queue.length - succeeded;
+    captureEvent("batch_run_completed", { books: succeeded, failed, unlocked, size: sizeId, fit: fitMode });
+    const total = made.length + succeeded;
+    if (!unlocked && total > Math.max(0, FREE_BATCH_BOOKS - usedFree)) {
+      captureEvent("batch_limit_reached", { wanted: total, allowed: Math.max(0, FREE_BATCH_BOOKS - usedFree) });
+    }
+    if (succeeded === 0) setNotice("No book could be changed. Check the messages next to each book.");
+  };
 
-    let isUnlocked = license === "unlocked";
-    if (isUnlocked && queue.length > FREE_BATCH_BOOKS - usedFree) {
-      // A refunded purchase disables its key; check again before a paid-size run.
+  const download = async () => {
+    if (downloadable.length === 0) return;
+    setRunning(true);
+    setNotice("");
+    setProgress({ done: 0, total: downloadable.length });
+    if (unlocked && downloadable.length > Math.max(0, FREE_BATCH_BOOKS - usedFree)) {
+      // A refunded purchase disables its key; check again before a paid-size download.
       const stored = readStorage(BATCH_LICENSE_KEY);
       if (stored && (await checkLicense(stored)) === "invalid") {
         writeStorage(BATCH_LICENSE_KEY, null);
         setBatchUnlocked(false);
         setLicense("none");
-        isUnlocked = false;
+        setLicenseMessage("The key in this browser no longer works, for example because the purchase was refunded.");
+        setRunning(false);
+        return;
       }
     }
-
-    const allowed = allowedBooks(queue.length, usedFree, isUnlocked);
-    if (allowed < queue.length) {
-      captureEvent("batch_limit_reached", { wanted: queue.length, allowed });
-      setShowUnlock(true);
-      if (allowed === 0) return;
-    }
-    const work = queue.slice(0, allowed);
-    const size = FREE_SIZES.find((s) => s.id === sizeId) ?? FREE_SIZES[0];
-
-    setRunning(true);
-    setNotice("");
-    setProgress({ done: 0, total: work.length });
 
     let zip = new JSZip();
     let zipBytes = 0;
     let part = 1;
-    let succeeded = 0;
+    let inPart: string[] = [];
+    let saved = 0;
     let failed = 0;
-    let used = usedFree;
     const taken = new Set<string>();
 
     const flush = async (last: boolean) => {
-      if (zipBytes === 0) return;
+      if (inPart.length === 0) return;
       const blob = await zip.generateAsync({ type: "blob", compression: "STORE" });
-      const name = last && part === 1 ? "epub-new-covers.zip" : `epub-new-covers-part-${part}.zip`;
-      await saveBlob(blob, name);
+      await saveBlob(blob, last && part === 1 ? "epub-new-covers.zip" : `epub-new-covers-part-${part}.zip`);
+      const ids = new Set(inPart);
+      saved += ids.size;
+      if (!unlocked) {
+        writeStorage(BATCH_USED_KEY, String(usedFree + saved));
+        setUsedFree(usedFree + saved);
+      }
+      setBooks((current) => current.map((b) => (ids.has(b.id) ? { ...b, downloaded: true } : b)));
       zip = new JSZip();
       zipBytes = 0;
+      inPart = [];
       part += 1;
     };
 
-    for (const book of work) {
-      setBooks((current) => current.map((b) => (b.id === book.id ? { ...b, status: "working", message: undefined } : b)));
-      const image = images.find((i) => i.id === book.imageId);
-      try {
-        if (!image) throw new Error("No cover image chosen");
-        const { zip: epubZip, coverPath } = await extractCover(book.file);
-        const { file: coverImage, dimensions } = await loadCoverImage(image.file, getImageDimensions);
-        let coverFile: File = coverImage;
-        if (size.width > 0 && size.height > 0) {
-          const display = {
-            width: COVER_EDITOR_DISPLAY_WIDTH,
-            height: Math.round((COVER_EDITOR_DISPLAY_WIDTH * size.height) / size.width),
-          };
-          coverFile = await exportPositionedCover({
-            file: coverImage,
-            targetWidth: size.width,
-            targetHeight: size.height,
-            transform: centerTransform(fitMode, dimensions, display, background),
-            displayWidth: COVER_EDITOR_DISPLAY_WIDTH,
-            mimeType: "image/jpeg",
-          });
+    try {
+      for (const book of downloadable) {
+        try {
+          const file = finished.current.get(book.id) ?? (await buildBook(book)).file;
+          zip.file(uniqueName(book.file.name, taken), file);
+          zipBytes += file.size;
+          inPart.push(book.id);
+        } catch (error) {
+          failed += 1;
+          setBooks((current) => current.map((b) => (b.id === book.id ? { ...b, status: "failed", message: failure(error) } : b)));
         }
-        const result = await generateUpdatedEpub(epubZip, coverPath, coverFile, book.file.name);
-        if (!result.success || !result.file) throw new Error(result.error ?? "Could not build the EPUB");
-
-        zip.file(uniqueName(book.file.name, taken), result.file);
-        zipBytes += result.file.size;
-        succeeded += 1;
-        if (!isUnlocked) {
-          used += 1;
-          writeStorage(BATCH_USED_KEY, String(used));
-          setUsedFree(used);
-        }
-        setBooks((current) => current.map((b) => (b.id === book.id ? { ...b, status: "done" } : b)));
+        setProgress((p) => ({ ...p, done: p.done + 1 }));
         if (zipBytes > ZIP_PART_BYTES) await flush(false);
-      } catch (error) {
-        failed += 1;
-        const message = error instanceof Error && /image/i.test(error.message) ? "The cover image could not be read" : "Could not change this book";
-        setBooks((current) => current.map((b) => (b.id === book.id ? { ...b, status: "failed", message } : b)));
       }
-      setProgress((p) => ({ ...p, done: p.done + 1 }));
+      await flush(true);
+      captureEvent("batch_downloaded", { books: saved, failed, unlocked });
+      setNotice(
+        `${saved} book${saved === 1 ? "" : "s"} downloaded in ${part > 2 ? `${part - 1} zips` : "one zip"}${failed ? `; ${failed} could not be changed` : ""}.`,
+      );
+      // Everything is with the reader now, so nothing needs keeping.
+      if (failed === 0 && saved === downloadable.length && made.every((b) => b.downloaded || downloadable.includes(b))) {
+        void clearSession();
+      }
+    } catch {
+      setNotice("The zip could not be made, most likely because this device ran out of memory. Remove some books and try again.");
     }
-
-    await flush(true);
     setRunning(false);
-    captureEvent("batch_run_completed", { books: succeeded, failed, unlocked: isUnlocked, size: size.id, fit: fitMode });
-    setNotice(
-      succeeded === 0
-        ? "No book could be changed. Check the messages next to each book."
-        : `${succeeded} book${succeeded === 1 ? "" : "s"} changed and downloaded${failed ? `; ${failed} could not be changed` : ""}.`,
-    );
-  }, [background, books, fitMode, images, license, sizeId, usedFree]);
+  };
+
+  // Every link to the checkout goes through here: the books are kept in this browser first,
+  // so they are still there when the buyer comes back.
+  const leaveForCheckout = useRef<(href: string) => void>(() => {});
+  useEffect(() => {
+    leaveForCheckout.current = async (href) => {
+      const keep = books.filter((b) => b.status === "ready" || b.status === "done" || b.status === "failed");
+      if (saving || running) return;
+      if (keep.length > 0) {
+        setSaving(true);
+        try {
+          await saveSession({
+            savedAt: Date.now(),
+            sizeId,
+            fitMode,
+            background,
+            books: keep.map((b) => ({
+              id: b.id,
+              file: b.file,
+              imageId: b.imageId,
+              made: b.status === "done",
+              downloaded: b.downloaded,
+              oldCover: b.oldCover ?? null,
+              newCover: b.newCover ?? null,
+            })),
+            images: images.map(({ id, file }) => ({ id, file })),
+          });
+        } catch {
+          void clearSession();
+          setSaving(false);
+          setCannotKeep(true);
+          captureEvent("batch_keep_failed", { count: keep.length });
+          return;
+        }
+        setSaving(false);
+      }
+      captureEvent("batch_checkout_clicked", { count: keep.length });
+      window.location.assign(href);
+    };
+  });
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a[data-batch-checkout]");
+      // A click that opens a new tab leaves this page, and its books, alone.
+      if (!link || link.target === "_blank" || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      leaveForCheckout.current(link.href);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
 
   const checkoutUrl = checkoutHref(checkoutBase, process.env.NEXT_PUBLIC_BATCH_RETURN_URL);
-  const freeLeft = Math.max(0, FREE_BATCH_BOOKS - usedFree);
+  const needsPayment = !unlocked && made.some((b) => !b.downloaded && !downloadable.includes(b));
+  const canBuy = needsPayment && license !== "checking" && paid === "no";
   const unpairedCount = books.filter((b) => !b.imageId && b.status !== "error").length;
 
   return (
@@ -530,11 +751,11 @@ export default function BatchCoverTool() {
                   <span className="hidden self-center text-gray-400 sm:inline" aria-hidden>→</span>
                   <div className="h-12 w-8 shrink-0 sm:h-16 sm:w-11 overflow-hidden rounded bg-gray-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {image && <img src={image.url} alt="New cover" className="h-full w-full object-cover" />}
+                    {image && <img src={book.newCoverUrl ?? image.url} alt="New cover" className="h-full w-full object-cover" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-gray-950">{book.file.name}</p>
-                    {book.status === "error" || book.status === "failed" ? (
+                    {book.status === "error" ? (
                       <p className="flex items-center gap-1 text-xs text-red-600">
                         <AlertTriangle className="h-3 w-3" aria-hidden /> {book.message}
                       </p>
@@ -544,16 +765,24 @@ export default function BatchCoverTool() {
                       <p className="flex items-center gap-1 text-xs text-primary">
                         <Loader2 className="h-3 w-3 animate-spin" aria-hidden /> Changing the cover…
                       </p>
-                    ) : book.status === "done" ? (
-                      <p className="flex items-center gap-1 text-xs text-green-700">
-                        <CheckCircle2 className="h-3 w-3" aria-hidden /> New cover added
-                      </p>
                     ) : (
                       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {book.status === "failed" && (
+                          <p className="flex w-full items-center gap-1 text-xs text-red-600">
+                            <AlertTriangle className="h-3 w-3" aria-hidden /> {book.message}
+                          </p>
+                        )}
+                        {book.status === "done" && (
+                          <p className="flex w-full items-center gap-1 text-xs text-green-700">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden />
+                            {book.downloaded ? "Downloaded" : "New cover is in the book"}
+                          </p>
+                        )}
                         <select
                           aria-label={`Cover image for ${book.file.name}`}
                           className="w-full min-w-0 rounded-lg border border-gray-300 px-2 py-1 text-xs sm:w-auto sm:max-w-[14rem]"
                           value={book.imageId ?? ""}
+                          disabled={running}
                           onChange={(e) => setBookImage(book.id, e.target.value || null)}
                         >
                           <option value="">No cover image yet</option>
@@ -565,7 +794,8 @@ export default function BatchCoverTool() {
                         </select>
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-primary"
+                          disabled={running}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-primary disabled:opacity-50"
                           onClick={() => {
                             rowPickerTarget.current = book.id;
                             rowPicker.current?.click();
@@ -597,7 +827,8 @@ export default function BatchCoverTool() {
               <select
                 className="mt-1 block w-full rounded-lg border border-gray-300 px-2 py-2"
                 value={sizeId}
-                onChange={(e) => setSizeId(e.target.value)}
+                disabled={running}
+                onChange={(e) => changeSetting(() => setSizeId(e.target.value))}
               >
                 {FREE_SIZES.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -612,8 +843,8 @@ export default function BatchCoverTool() {
               <select
                 className="mt-1 block w-full rounded-lg border border-gray-300 px-2 py-2"
                 value={fitMode}
-                onChange={(e) => setFitMode(e.target.value as "fit" | "fill")}
-                disabled={sizeId === "original"}
+                onChange={(e) => changeSetting(() => setFitMode(e.target.value as "fit" | "fill"))}
+                disabled={running || sizeId === "original"}
               >
                 <option value="fit">Fit: whole image, with a border</option>
                 <option value="fill">Fill: crop the edges</option>
@@ -624,8 +855,8 @@ export default function BatchCoverTool() {
               <select
                 className="mt-1 block w-full rounded-lg border border-gray-300 px-2 py-2"
                 value={background}
-                onChange={(e) => setBackground(e.target.value as CoverBackground)}
-                disabled={fitMode !== "fit" || sizeId === "original"}
+                onChange={(e) => changeSetting(() => setBackground(e.target.value as CoverBackground))}
+                disabled={running || fitMode !== "fit" || sizeId === "original"}
               >
                 <option value="white">White</option>
                 <option value="black">Black</option>
@@ -634,60 +865,114 @@ export default function BatchCoverTool() {
             </label>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => void run()}
-              disabled={running || readyBooks.length === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {running ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Download className="h-4 w-4" aria-hidden />}
-              {running
-                ? `Changing ${progress.done + 1} of ${progress.total}…`
-                : `Change ${readyBooks.length} cover${readyBooks.length === 1 ? "" : "s"} and download one zip`}
+          {(toMake.length > 0 || made.length === 0 || running) && (
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => void make(toMake)}
+                disabled={running || toMake.length === 0}
+                className={primaryButton}
+              >
+                {running ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <BookOpen className="h-4 w-4" aria-hidden />}
+                {running
+                  ? `Working on ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
+                  : `Make ${toMake.length} new cover${toMake.length === 1 ? "" : "s"}`}
+              </button>
+              <span className="text-sm text-gray-600">
+                {unlocked ? "Batch mode unlocked." : "Free. You see every finished cover before you decide to pay."}
+                {unpairedCount > 0 && " Books without an image are left out."}
+              </span>
+            </div>
+          )}
+
+          {made.length > 0 && !running && (
+            <section ref={finishedPanel} aria-label="Finished books" className="mt-6 rounded-2xl border border-primary bg-blue-50 p-5">
+              <p className="flex items-center gap-2 font-semibold text-gray-950">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-green-700" aria-hidden />
+                {made.length} of {books.length} book{books.length === 1 ? "" : "s"} ready
+              </p>
+              <p className="mt-2 text-sm leading-6 text-gray-700">
+                We opened each finished file again and checked that the new cover is in it. The list above shows those
+                covers.
+                {made.length < books.length && " Books that are not ready are not part of the download."}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                {needsPayment && license === "checking" && (
+                  <span className="inline-flex items-center gap-2 text-sm text-gray-700">
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Checking your payment…
+                  </span>
+                )}
+                {needsPayment && license !== "checking" && paid === "unchecked" && (
+                  <button type="button" onClick={() => void unlock(licenseInput, "return")} className={primaryButton}>
+                    You have paid. Check the key again
+                  </button>
+                )}
+                {needsPayment && license !== "checking" && paid === "pending" && (
+                  <span className="text-sm text-gray-700">
+                    Your payment is still on its way. Enter the key below when the email arrives.
+                  </span>
+                )}
+                {canBuy &&
+                  (checkoutUrl ? (
+                    <a href={checkoutUrl} data-batch-checkout className={primaryButton} aria-disabled={saving}>
+                      {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />}
+                      {saving ? "Keeping your books…" : `Pay $2.99 and download all ${made.length}`}
+                    </a>
+                  ) : (
+                    <span className="text-sm text-gray-700">Checkout is not available yet.</span>
+                  ))}
+                {downloadable.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void download()}
+                    disabled={saving}
+                    className={canBuy ? secondaryButton : primaryButton}
+                  >
+                    <Download className="h-4 w-4" aria-hidden />
+                    {unlocked
+                      ? `Download ${made.length} book${made.length === 1 ? "" : "s"}`
+                      : `Download ${downloadable.length} book${downloadable.length === 1 ? "" : "s"} free`}
+                  </button>
+                )}
+              </div>
+              {canBuy && (
+                <>
+                  {cannotKeep && checkoutUrl && (
+                    <p className="mt-4 text-sm leading-6 text-gray-900" role="alert">
+                      This browser cannot keep your books while you pay (a private window, or not enough free space).{" "}
+                      <a href={checkoutUrl} target="_blank" rel="noopener" className="text-primary underline">
+                        Pay in a new tab
+                      </a>{" "}
+                      and leave this one open: it unlocks by itself.
+                    </p>
+                  )}
+                  <p className="mt-4 text-sm leading-6 text-gray-700">
+                    One payment covers every batch, now and later; it is not a price per book. Your books wait in this
+                    browser while you pay. Changing one book at a time stays free in the{" "}
+                    <Link href="/" className="text-primary underline">
+                      cover changer
+                    </Link>
+                    .
+                  </p>
+                  <p className="mt-2 text-xs leading-5 text-gray-600">
+                    Full refund within 7 days if a file does not open or its new cover is missing. Paid through Dodo
+                    Payments; your card statement shows a name starting with DODOPAY. The key is emailed to you and
+                    works in any browser.
+                  </p>
+                </>
+              )}
+            </section>
+          )}
+
+          {failedBooks.length > 0 && !running && (
+            <button type="button" onClick={() => void make(failedBooks)} className="mt-4 text-sm text-gray-700 underline">
+              Try the {failedBooks.length === 1 ? "book" : `${failedBooks.length} books`} that failed again
             </button>
-            <span className="text-sm text-gray-600">
-              {unlocked
-                ? "Batch mode unlocked."
-                : canRunNow < readyBooks.length
-                  ? `${freeLeft} free book${freeLeft === 1 ? "" : "s"} left in this browser; unlock to do them all.`
-                  : `${freeLeft} of ${FREE_BATCH_BOOKS} free books left in this browser.`}
-              {unpairedCount > 0 && " Books without an image are left out of the zip."}
-            </span>
-          </div>
+          )}
         </div>
       )}
 
       {notice && <p className="mt-4 text-sm text-gray-700" role="status">{notice}</p>}
-
-      {(showUnlock || license === "checking") && !unlocked && (
-        <div className="mt-6 rounded-2xl border border-primary bg-blue-50 p-5">
-          <p className="flex items-center gap-2 font-semibold text-gray-950">
-            <Lock className="h-4 w-4 text-primary" aria-hidden /> Unlock batch mode for $2.99, once
-          </p>
-          <p className="mt-2 text-sm text-gray-700">
-            The first {FREE_BATCH_BOOKS} books in batch mode are free. One payment unlocks it in this browser for good:
-            no subscription, no account. Changing one book at a time on the home page stays free.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            {checkoutUrl ? (
-              <a
-                href={checkoutUrl}
-                onClick={() => captureEvent("batch_checkout_clicked", {})}
-                className="inline-flex items-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
-              >
-                Pay $2.99 and unlock
-              </a>
-            ) : (
-              <span className="text-sm text-gray-600">Checkout is not available yet.</span>
-            )}
-          </div>
-          <p className="mt-3 text-xs leading-5 text-gray-600">
-            7-day refund if it does not work for your books. Paid through Dodo Payments; your card statement shows a
-            name starting with DODOPAY. The key is emailed to you and works in any browser.
-          </p>
-        </div>
-      )}
 
       <details id="license" ref={licenseDetails} className="mt-6 scroll-mt-24 text-sm text-gray-700">
         <summary className="cursor-pointer font-medium">Already paid? Enter your key</summary>
