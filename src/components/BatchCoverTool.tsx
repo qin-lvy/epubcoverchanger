@@ -572,10 +572,6 @@ export default function BatchCoverTool() {
       setNotice(
         `${saved} book${saved === 1 ? "" : "s"} downloaded in ${part > 2 ? `${part - 1} zips` : "one zip"}${failed ? `; ${failed} could not be changed` : ""}.`,
       );
-      // Everything is with the reader now, so nothing needs keeping.
-      if (failed === 0 && saved === downloadable.length && made.every((b) => b.downloaded || downloadable.includes(b))) {
-        void clearSession();
-      }
     } catch {
       setNotice("The zip could not be made, most likely because this device ran out of memory. Remove some books and try again.");
     }
@@ -916,7 +912,7 @@ export default function BatchCoverTool() {
                   (checkoutUrl ? (
                     <a href={checkoutUrl} data-batch-checkout className={primaryButton} aria-disabled={saving}>
                       {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Lock className="h-4 w-4" aria-hidden />}
-                      {saving ? "Keeping your books…" : `Pay $2.99 and download all ${made.length}`}
+                      {saving ? "Keeping your books…" : `Pay $2.99 once, download ${made.length === 1 ? "this book" : `all ${made.length} books`}`}
                     </a>
                   ) : (
                     <span className="text-sm text-gray-700">Checkout is not available yet.</span>
@@ -943,19 +939,23 @@ export default function BatchCoverTool() {
                       <a href={checkoutUrl} target="_blank" rel="noopener" className="text-primary underline">
                         Pay in a new tab
                       </a>{" "}
-                      and leave this one open: it unlocks by itself.
+                      and leave this one open. It unlocks by itself; if not, enter the key from the email below.
                     </p>
                   )}
                   <p className="mt-4 text-sm leading-6 text-gray-700">
-                    One payment covers every batch, now and later; it is not a price per book. Your books wait in this
-                    browser while you pay. Changing one book at a time stays free in the{" "}
+                    One payment covers every batch, now and later; it is not a price per book. Without it, each browser
+                    can download {FREE_BATCH_BOOKS} books. Your books wait in this browser while you pay. Changing one book at a time stays free in the{" "}
                     <Link href="/" className="text-primary underline">
                       cover changer
                     </Link>
                     .
                   </p>
                   <p className="mt-2 text-xs leading-5 text-gray-600">
-                    Full refund within 7 days if a file does not open or its new cover is missing. Paid through Dodo
+                    Full refund within 7 days if a file does not open or its new cover is missing (
+                    <Link href="/terms" className="underline">
+                      refund policy
+                    </Link>
+                    ). Paid through Dodo
                     Payments; your card statement shows a name starting with DODOPAY. The key is emailed to you and
                     works in any browser.
                   </p>

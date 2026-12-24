@@ -36,7 +36,7 @@ const sections = [
   },
   {
     title: "Refund policy",
-    body: `If a file you downloaded from batch mode does not open, or the new cover is missing from it, you can get a full refund. Write to ${contactEmail} within 7 days of buying, from the email address you paid with, and say what went wrong; you do not need to send us your books. We do not refund a purchase that worked only because you changed your mind, unless the law where you live gives you that right, such as the 14-day withdrawal right in the European Union. The money goes back to the payment method you used, and the license key then stops working. Batch mode is a one-time payment, not a subscription, so there is nothing to cancel.`,
+    body: `If a file you downloaded from batch mode does not open, or the new cover is missing from it, you can get a full refund. Write to ${contactEmail} within 7 days of buying, from the email address you paid with, and say what went wrong; you do not need to send us your books. We do not refund a purchase that worked only because you changed your mind. Buyers in the European Union and the United Kingdom also have a legal right to withdraw within 14 days of buying, and nothing here limits it or any other right the law gives you. The money goes back to the payment method you used, and the license key then stops working. Batch mode is a one-time payment, not a subscription, so there is nothing to cancel.`,
   },
   {
     title: "Provided as is",

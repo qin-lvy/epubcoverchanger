@@ -72,8 +72,8 @@ const faqs: { question: string; answer: ReactNode }[] = [
     answer: (
       <>
         No. Books and images are read, rebuilt and zipped inside your browser. If you go to the payment page, your
-        browser keeps them on your device so they are still here when you come back; that copy is deleted once you have
-        downloaded everything. We count anonymous events such as “a run
+        browser keeps a copy on your device so they are still here when you come back. The copy stays for a day in case
+        a download fails; Start over deletes it at once. We count anonymous events such as “a run
         finished with 12 books”, never file names or contents. When you buy, you pay on Dodo Payments&apos; checkout
         page; Dodo shares your email address and the order with us, never your card details. See the{" "}
         <Link href="/privacy" className={linkClass}>
@@ -100,8 +100,12 @@ const faqs: { question: string; answer: ReactNode }[] = [
         <Link href="/contact" className={linkClass}>
           Write to us
         </Link>{" "}
-        within 7 days of buying. We do not refund a purchase that worked only because you changed your mind, unless the
-        law where you live gives you that right. Once refunded, the key stops working.
+        within 7 days of buying. We do not refund a purchase that worked only because you changed your mind; buyers in
+        the EU and the UK keep their legal 14-day right to withdraw. Once refunded, the key stops working. The full{" "}
+        <Link href="/terms" className={linkClass}>
+          refund policy
+        </Link>{" "}
+        is in the terms.
       </>
     ),
   },
