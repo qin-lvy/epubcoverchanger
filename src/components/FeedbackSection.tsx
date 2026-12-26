@@ -2,7 +2,6 @@
 
 import {
   Bug,
-  Crown,
   Lightbulb,
   Loader2,
   MessageSquareHeart,
@@ -32,13 +31,6 @@ const feedbackOptions = [
       "Good or bad, your notes help decide what gets improved next.",
     icon: MessageSquareHeart,
   },
-  {
-    value: "pro",
-    title: "Join Pro early access",
-    description:
-      "Get one email when batch cover mode is ready.",
-    icon: Crown,
-  },
 ] as const;
 
 type FeedbackType = (typeof feedbackOptions)[number]["value"];
@@ -54,53 +46,33 @@ export default function FeedbackSection() {
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("feedback") === "pro") {
-        setType("pro");
-      }
-    }, 0);
-
     captureEvent("feedback_viewed");
-
-    return () => window.clearTimeout(timer);
   }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const isProInterest = type === "pro";
     const trimmedMessage = message.trim();
     const trimmedEmail = email.trim();
 
-    if (isProInterest) {
-      if (!trimmedEmail || !emailPattern.test(trimmedEmail)) {
-        setSubmitState("error");
-        setErrorMessage(
-          "Please enter a valid email address to join Pro early access.",
-        );
-        return;
-      }
-    } else {
-      if (!trimmedMessage) {
-        setSubmitState("error");
-        setErrorMessage(
-          "Please tell us what happened or what you would like improved.",
-        );
-        return;
-      }
+    if (!trimmedMessage) {
+      setSubmitState("error");
+      setErrorMessage(
+        "Please tell us what happened or what you would like improved.",
+      );
+      return;
+    }
 
-      if (trimmedEmail && !emailPattern.test(trimmedEmail)) {
-        setSubmitState("error");
-        setErrorMessage("Please enter a valid email address or leave it blank.");
-        return;
-      }
+    if (trimmedEmail && !emailPattern.test(trimmedEmail)) {
+      setSubmitState("error");
+      setErrorMessage("Please enter a valid email address or leave it blank.");
+      return;
     }
 
     setSubmitState("submitting");
     setErrorMessage("");
     captureEvent("feedback_submit_clicked", { feedback_type: type });
 
-    const response = await fetch(isProInterest ? "/api/pro-waitlist" : "/api/feedback", {
+    const response = await fetch("/api/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -145,7 +117,7 @@ export default function FeedbackSection() {
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="mt-10">
-          <div className="grid gap-4 md:grid-cols-4">
+          <div className="grid gap-4 md:grid-cols-3">
             {feedbackOptions.map((option) => {
               const Icon = option.icon;
               const selected = type === option.value;
@@ -187,33 +159,25 @@ export default function FeedbackSection() {
           <div className="mt-8 grid gap-5 rounded-2xl bg-white p-5 shadow-sm">
             <label className="grid gap-2">
               <span className="text-sm font-semibold text-gray-700">
-                Tell us more {type === "pro" ? "(optional)" : ""}
+                Tell us more
               </span>
               <textarea
                 value={message}
                 onChange={(event) => setMessage(event.target.value)}
-                placeholder={
-                  type === "pro"
-                    ? "How many EPUB covers do you usually change at once?"
-                    : "What happened? What would you like improved?"
-                }
+                placeholder="What happened? What would you like improved?"
                 className="min-h-32 rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
             </label>
 
             <label className="grid gap-2">
               <span className="text-sm font-semibold text-gray-700">
-                Email {type === "pro" ? "(required for Pro early access)" : "(optional)"}
+                Email (optional)
               </span>
               <input
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                placeholder={
-                  type === "pro"
-                    ? "So we can invite you when Pro opens"
-                    : "Only if you want a reply"
-                }
+                placeholder="Only if you want a reply"
                 className="rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
               />
             </label>
@@ -230,9 +194,7 @@ export default function FeedbackSection() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-500">
-                {type === "pro"
-                  ? "Pro interest is stored separately from general feedback."
-                  : "Your EPUB and cover images are not sent with feedback."}
+                Your EPUB and cover images are not sent with feedback.
               </p>
               <button
                 type="submit"
@@ -242,15 +204,13 @@ export default function FeedbackSection() {
                 {submitState === "submitting" && (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 )}
-                {type === "pro" ? "Join Pro early access" : "Submit feedback"}
+                Submit feedback
               </button>
             </div>
 
             {submitState === "success" && (
               <p className="rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-700">
-                {type === "pro"
-                  ? "Thanks. You are on the Pro early access list."
-                  : "Thanks. Your feedback was received and will help shape the next version."}
+                Thanks. Your feedback was received and will help shape the next version.
               </p>
             )}
 
