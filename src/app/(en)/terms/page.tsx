@@ -32,11 +32,11 @@ const sections = [
   },
   {
     title: "Batch mode",
-    body: "Batch mode costs a one-time payment, shown on the batch page before you pay. The first 3 books are free in each browser so you can check it works for your files. Payment is handled by Dodo Payments, the merchant of record, which also charges any sales tax. The license key unlocks batch mode in any browser where you enter it; it is for your own use.",
+    body: "Batch mode costs a one-time payment, shown on the batch page before you pay. You see every finished cover before you pay, and the first 3 books are free to download in each browser so you can check them on your own reader. Payment is handled by Dodo Payments, the merchant of record, which also charges any sales tax. The license key unlocks batch mode in any browser where you enter it; it is for your own use.",
   },
   {
     title: "Refund policy",
-    body: `If batch mode does not work for your books, you can get a full refund within 7 days of buying. Write to ${contactEmail} from the email address you paid with; you do not need to send us your books. The money goes back to the payment method you used, and the license key then stops working. Batch mode is a one-time payment, not a subscription, so there is nothing to cancel.`,
+    body: `If a file you downloaded from batch mode does not open, or the new cover is missing from it, write to ${contactEmail} within 7 days of buying and say what went wrong. Use the email address you paid with, or tell us your payment ID. We refund you in full and do not need to see your books. The 7 days do not limit your legal rights: if digital content is faulty, the law may give you remedies for longer, so write to us after that too. There is no refund for a change of mind once your books are unlocked, which means that your payment went through and the finished files are there for you to download. That is when the supply of the digital content begins. You see every finished cover before you pay, and you can download 3 books free to try them. Before the payment page opens, you ask for your books to be unlocked as soon as your payment goes through, and you confirm that once they are unlocked you lose any right to withdraw from the purchase, including the 14-day right in the European Union and the United Kingdom. The seller for this purchase is Dodo Payments, the merchant of record. If your payment went through but your books were never unlocked, nothing was supplied to you: write to us at any time and we refund you in full. A refund goes back to the payment method you used, and the license key then stops working. Batch mode is a one-time payment, not a subscription, so there is nothing to cancel.`,
   },
   {
     title: "Provided as is",
@@ -57,7 +57,7 @@ export default function TermsPage() {
       <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-950">
         Terms of Service
       </h1>
-      <p className="mt-4 text-sm text-gray-500">Last updated: December 25, 2026</p>
+      <p className="mt-4 text-sm text-gray-500">Last updated: December 27, 2026</p>
 
       <div className="mt-10 space-y-8 text-base leading-8 text-gray-700">
         {sections.map((section) => (

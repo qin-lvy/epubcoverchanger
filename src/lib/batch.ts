@@ -1,13 +1,14 @@
 // Pure helpers for the batch cover page (/batch): pairing books with cover
 // images by file name, the free allowance, and reading the checkout return.
 
-/** Books a browser can change in batch mode before it has to unlock. */
+/** Finished books a browser can download in batch mode before it has to unlock. */
 export const FREE_BATCH_BOOKS = 3;
 /** Books handled in one run; keeps memory use sane on phones. */
 export const MAX_BATCH_BOOKS = 200;
 
 export const BATCH_USED_KEY = "ecc_batch_books_used";
 export const BATCH_LICENSE_KEY = "ecc_batch_license";
+export const BATCH_PURCHASE_KEY = "ecc_batch_purchase";
 
 /**
  * Reduces a file name to the part that identifies the book, so that
@@ -53,6 +54,20 @@ export function allowedBooks(wanted: number, usedFree: number, unlocked: boolean
   return Math.max(0, Math.min(wanted, FREE_BATCH_BOOKS - Math.max(0, usedFree)));
 }
 
+/** The finished books this visitor may download now: all of them once unlocked, else the free ones left. */
+export function downloadableBooks<T extends { downloaded: boolean }>(made: T[], usedFree: number, unlocked: boolean): T[] {
+  if (unlocked) return made;
+  const waiting = made.filter((book) => !book.downloaded);
+  return waiting.slice(0, allowedBooks(waiting.length, usedFree, false));
+}
+
+/** Books kept in the browser during checkout are brought back for one day. */
+export const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+export function isSessionFresh(savedAt: number, now: number): boolean {
+  return Number.isFinite(savedAt) && savedAt <= now && now - savedAt < SESSION_MAX_AGE_MS;
+}
+
 /** Reads a stored counter, treating anything odd as zero. */
 export function parseUsedCount(raw: string | null): number {
   const value = Number.parseInt(raw ?? "", 10);
@@ -77,6 +92,19 @@ export function readCheckoutReturn(search: string): CheckoutReturn {
   const first = (params.get("license_key") ?? "").split(",")[0];
   const licenseKey = cleanLicenseKey(first);
   return licenseKey ? { licenseKey } : null;
+}
+
+/**
+ * What to tell someone back from checkout without a key. "pending": the money is on its
+ * way (a bank transfer takes days) or the key only comes by email, so they must not be
+ * asked to pay again. "failed": no payment was made.
+ */
+export function checkoutOutcome(search: string): "key" | "pending" | "failed" | null {
+  if (readCheckoutReturn(search)) return "key";
+  const params = new URLSearchParams(search);
+  const status = params.get("status");
+  if (!status || !params.has("payment_id")) return null;
+  return status === "succeeded" || status === "processing" ? "pending" : "failed";
 }
 
 /** Gives every file in the zip a different name: "Book.epub", "Book (2).epub", … */
@@ -108,6 +136,72 @@ export function checkoutHref(base: string | undefined, returnUrl?: string): stri
   url.searchParams.set("quantity", "1");
   url.searchParams.set("redirect_url", returnUrl?.trim() || BATCH_RETURN_URL);
   return url.toString();
+}
+
+/**
+ * What a buyer agrees to before the checkout opens. In the EU and the UK the
+ * right to withdraw from a purchase of digital content only ends if the buyer
+ * asked for it at once and knew this ends that right, so the box is never
+ * pre-ticked. Any change to the wording needs a new version: the version is
+ * stored with the order and has to lead back to the exact words the buyer saw.
+ */
+export const PURCHASE_CONSENT = {
+  version: "v1",
+  text: "Unlock my books as soon as my payment goes through. I understand that once my books are unlocked I lose any right to withdraw from the purchase, so there is no refund if I change my mind. If a file does not open or its new cover is missing, I still get my money back.",
+} as const;
+
+/** The checkout link once the box is ticked; Dodo keeps `metadata_*` values with the order. */
+export function consentedCheckoutHref(href: string, agreedAt: number | null): string {
+  if (!href || agreedAt === null) return "";
+  const url = new URL(href);
+  url.searchParams.set("metadata_consent", PURCHASE_CONSENT.version);
+  url.searchParams.set("metadata_consent_at", new Date(agreedAt).toISOString());
+  return url.toString();
+}
+
+/** What this browser remembers about a purchase, for the confirmation the buyer can keep. */
+export type PurchaseRecord = { agreedAt: number | null; paymentId: string; unlockedAt: number | null };
+
+export function parsePurchase(raw: string | null): PurchaseRecord {
+  const time = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null);
+  try {
+    const data = JSON.parse(raw ?? "") as Record<string, unknown> | null;
+    return {
+      agreedAt: time(data?.agreedAt),
+      paymentId: typeof data?.paymentId === "string" ? cleanPaymentId(data.paymentId) : "",
+      unlockedAt: time(data?.unlockedAt),
+    };
+  } catch {
+    return { agreedAt: null, paymentId: "", unlockedAt: null };
+  }
+}
+
+export function cleanPaymentId(raw: string | null): string {
+  const id = (raw ?? "").trim();
+  return /^[\w-]{1,80}$/.test(id) ? id : "";
+}
+
+/** The confirmation of the purchase and of what the buyer agreed to, as a text file to keep. */
+export function purchaseConfirmation(record: PurchaseRecord, contactEmail: string): string {
+  const when = (ms: number) => `${new Date(ms).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  return [
+    "Purchase confirmation: Batch EPUB covers, epubcoverchanger.com",
+    "",
+    `Payment ID: ${record.paymentId}`,
+    "Price: $2.99, one-time payment (the receipt from Dodo Payments shows the amount in your currency and any tax)",
+    "Seller: Dodo Payments, merchant of record. Made and supported by Epub Cover Changer.",
+    ...(record.unlockedAt ? [`Books unlocked: ${when(record.unlockedAt)}`] : []),
+    "",
+    record.agreedAt
+      ? `Before paying, on ${when(record.agreedAt)}, you ticked this box (wording ${PURCHASE_CONSENT.version}):`
+      : `Before paying, you ticked this box (wording ${PURCHASE_CONSENT.version}):`,
+    `"${PURCHASE_CONSENT.text}"`,
+    "",
+    "What you bought: changing the covers of many EPUB books at once, with no time limit. It runs in a current web browser. Books with DRM cannot be changed.",
+    `If something is wrong with a file, write to ${contactEmail}.`,
+    "Terms and refund policy: https://epubcoverchanger.com/terms",
+    "",
+  ].join("\r\n");
 }
 
 export type LicenseVerdict = "valid" | "invalid" | "unavailable";
