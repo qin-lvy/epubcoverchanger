@@ -32,7 +32,11 @@ const sections = [
   },
   {
     title: "Batch mode",
-    body: "Batch mode costs a one-time payment, shown on the batch page before you pay. The first 3 books are free in each browser so you can check it works for your files. Payment is handled by Dodo Payments, the merchant of record, which also charges any sales tax. The license key unlocks batch mode in any browser where you enter it; it is for your own use. If batch mode does not work for your books, contact us within 7 days of buying for a full refund. A refunded key stops working.",
+    body: "Batch mode costs a one-time payment, shown on the batch page before you pay. The first 3 books are free in each browser so you can check it works for your files. Payment is handled by Dodo Payments, the merchant of record, which also charges any sales tax. The license key unlocks batch mode in any browser where you enter it; it is for your own use.",
+  },
+  {
+    title: "Refund policy",
+    body: `If batch mode does not work for your books, you can get a full refund within 7 days of buying. Write to ${contactEmail} from the email address you paid with; you do not need to send us your books. The money goes back to the payment method you used, and the license key then stops working. Batch mode is a one-time payment, not a subscription, so there is nothing to cancel.`,
   },
   {
     title: "Provided as is",
