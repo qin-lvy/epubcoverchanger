@@ -57,7 +57,7 @@ export default function TermsPage() {
       <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-950">
         Terms of Service
       </h1>
-      <p className="mt-4 text-sm text-gray-500">Last updated: December 25, 2026</p>
+      <p className="mt-4 text-sm text-gray-500">Last updated: December 27, 2026</p>
 
       <div className="mt-10 space-y-8 text-base leading-8 text-gray-700">
         {sections.map((section) => (
