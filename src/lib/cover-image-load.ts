@@ -1,7 +1,9 @@
 import type { ImageDimensions } from "./cover-sizes.ts";
+import { FileReadError, readPickedFile, type OsFamily } from "./file-read.ts";
+
+export type { OsFamily };
 
 export type DetectedImageFormat = "jpeg" | "png" | "webp" | "gif" | "heic" | "avif" | "unknown";
-export type OsFamily = "ios" | "android" | "other";
 
 const HEIC_BRANDS = ["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"];
 const AVIF_BRANDS = ["avif", "avis"];
@@ -37,11 +39,13 @@ export function getOsFamily(userAgent: string, maxTouchPoints = 0): OsFamily {
 export class CoverLoadError extends Error {
   readonly detectedFormat: DetectedImageFormat;
   readonly fileReadable: boolean;
+  readonly readError?: string;
 
-  constructor(detectedFormat: DetectedImageFormat, fileReadable: boolean) {
+  constructor(detectedFormat: DetectedImageFormat, fileReadable: boolean, readError?: string) {
     super("Failed to load image");
     this.detectedFormat = detectedFormat;
     this.fileReadable = fileReadable;
+    this.readError = readError;
   }
 }
 
@@ -49,35 +53,34 @@ export interface LoadedCover {
   file: File;
   dimensions: ImageDimensions;
   retried: boolean;
+  /** The bytes only became readable after a short pause. */
+  delayed: boolean;
 }
 
 /**
  * Loads a chosen cover image. Phone photo pickers sometimes hand over a file
- * that is not readable yet (for example a cloud photo still downloading), so
- * one failed decode is retried from a fresh in-memory copy of the bytes.
+ * that the browser cannot read, so a failed decode is retried from a fresh
+ * in-memory copy of the bytes.
  */
 export async function loadCoverImage(
   file: File,
   getDimensions: (file: File) => Promise<ImageDimensions>,
+  wait?: () => Promise<void>,
 ): Promise<LoadedCover> {
   try {
-    return { file, dimensions: await getDimensions(file), retried: false };
+    return { file, dimensions: await getDimensions(file), retried: false, delayed: false };
   } catch {
     // Fall through to the retry below.
   }
 
-  let buffer: ArrayBuffer;
-  try {
-    buffer = await file.arrayBuffer();
-  } catch {
-    throw new CoverLoadError("unknown", false);
-  }
-  if (buffer.byteLength === 0) throw new CoverLoadError("unknown", false);
+  const { buffer, delayed } = await readPickedFile(file, wait).catch((error) => {
+    throw new CoverLoadError("unknown", false, error instanceof FileReadError ? error.reason : undefined);
+  });
 
   const format = detectImageFormat(new Uint8Array(buffer, 0, Math.min(32, buffer.byteLength)));
   const copy = new File([buffer], file.name, { type: file.type, lastModified: file.lastModified });
   try {
-    return { file: copy, dimensions: await getDimensions(copy), retried: true };
+    return { file: copy, dimensions: await getDimensions(copy), retried: true, delayed };
   } catch {
     throw new CoverLoadError(format, true);
   }

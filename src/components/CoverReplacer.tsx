@@ -10,7 +10,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import type JSZip from "jszip";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   checkDRM,
   extractCover,
@@ -30,6 +30,7 @@ import {
 } from "@/lib/cover-sizes";
 import { captureToolEvent } from "@/lib/analytics";
 import { CoverLoadError, getOsFamily, loadCoverImage, sizeBucket } from "@/lib/cover-image-load";
+import { FileReadError, getBrowser } from "@/lib/file-read";
 import { useLocale } from "@/lib/i18n";
 import {
   createWorkflowId,
@@ -42,6 +43,7 @@ import CoverSizeSelector from "./CoverSizeSelector";
 import CoverUploader from "./CoverUploader";
 import DownloadButton from "./DownloadButton";
 import EpubUploader from "./EpubUploader";
+import FilesFallback from "./FilesFallback";
 import Toast from "./Toast";
 
 type ToolState = "initial" | "cover-select" | "preview";
@@ -50,6 +52,17 @@ type ToolState = "initial" | "cover-select" | "preview";
 // "Centered automatically. Adjust if needed."
 
 const MAX_EPUB_FILE_SIZE = 100 * 1024 * 1024;
+
+/** Which browser and system opened a file; some of them cannot read what their picker returns. */
+function deviceDetails() {
+  const { userAgent, maxTouchPoints } = window.navigator;
+  const browser = getBrowser(userAgent);
+  return {
+    os_family: getOsFamily(userAgent, maxTouchPoints),
+    browser: browser.name,
+    browser_version: browser.version,
+  };
+}
 
 function getPlaceholderBefore(label: string) {
   return (
@@ -169,6 +182,8 @@ export default function CoverReplacer() {
   const [selectedSize, setSelectedSize] = useState<CoverSize>(FREE_SIZES[0]);
   const [showCropEditor, setShowCropEditor] = useState(false);
   const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
+  const [offerFiles, setOfferFiles] = useState(false);
+  const latestCoverPick = useRef(0);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -195,6 +210,8 @@ export default function CoverReplacer() {
     setSelectedSize(FREE_SIZES[0]);
     setShowCropEditor(false);
     setPendingCoverFile(null);
+    setOfferFiles(false);
+    latestCoverPick.current += 1;
     setWorkflowId(null);
   }, [afterImageUrl, beforeImageUrl, uploadedCoverPreviewUrl]);
 
@@ -256,6 +273,7 @@ export default function CoverReplacer() {
         captureToolEvent(TOOL_FUNNEL_EVENTS[1], {
           workflow_id: newWorkflowId,
           has_existing_cover: Boolean(result.coverBlob),
+          ...deviceDetails(),
         });
 
         setEpubZip(result.zip);
@@ -286,14 +304,18 @@ export default function CoverReplacer() {
         } else {
           setState("cover-select");
         }
-      } catch {
+      } catch (error) {
+        const readError = error instanceof FileReadError ? error.reason : null;
         captureToolEvent(TOOL_FAILURE_EVENT, {
           workflow_id: newWorkflowId,
           stage: "epub_parse",
-          reason: "parse_error",
+          reason: readError ? "file_unreadable" : "parse_error",
+          size_bucket: sizeBucket(file.size),
+          ...deviceDetails(),
+          ...(readError ? { read_error: readError } : {}),
         });
         showToast(
-          t("error.corrupt"),
+          t(readError ? "error.epubUnreadable" : "error.corrupt"),
         );
       } finally {
         setIsProcessingEpub(false);
@@ -303,13 +325,18 @@ export default function CoverReplacer() {
   );
 
   const handleCoverSelect = useCallback(
-    async (selectedFile: File) => {
+    async (selectedFile: File, picker?: "files") => {
+      // A slow read must not overwrite the result of a newer pick.
+      const pick = (latestCoverPick.current += 1);
+      const pickerDetails = picker ? { picker } : {};
+
       if (!isValidCoverImage(selectedFile)) {
         if (workflowId) {
           captureToolEvent(TOOL_FAILURE_EVENT, {
             workflow_id: workflowId,
             stage: "cover_validation",
             reason: "invalid_file_type",
+            ...pickerDetails,
           });
         }
         showToast(t("error.invalidImage"));
@@ -328,13 +355,18 @@ export default function CoverReplacer() {
       }
 
       try {
-        const { file, dimensions, retried } = await loadCoverImage(selectedFile, getImageDimensions);
+        const { file, dimensions, retried, delayed } = await loadCoverImage(selectedFile, getImageDimensions);
+        if (pick !== latestCoverPick.current) return;
+        setOfferFiles(false);
         if (workflowId) {
           captureToolEvent(TOOL_FUNNEL_EVENTS[2], {
             workflow_id: workflowId,
             image_type: file.type,
             target_preset: selectedSize.id,
             ...(retried ? { load_retried: true } : {}),
+            ...(delayed ? { read_delayed: true } : {}),
+            ...pickerDetails,
+            ...deviceDetails(),
           });
         }
         const previewUrl = URL.createObjectURL(file);
@@ -381,9 +413,13 @@ export default function CoverReplacer() {
             detected_format: loadError?.detectedFormat ?? "other_error",
             file_readable: loadError?.fileReadable ?? true,
             size_bucket: sizeBucket(selectedFile.size),
-            os_family: getOsFamily(window.navigator.userAgent, window.navigator.maxTouchPoints),
+            ...(loadError?.readError ? { read_error: loadError.readError } : {}),
+            ...pickerDetails,
+            ...deviceDetails(),
           });
         }
+        if (pick !== latestCoverPick.current) return;
+        if (loadError && !loadError.fileReadable) setOfferFiles(true);
         showToast(
           t(
             loadError?.detectedFormat === "heic"
@@ -620,6 +656,9 @@ export default function CoverReplacer() {
                   </select>
                 </div>
                 <CoverUploader onFileSelect={handleCoverSelect} />
+                {offerFiles && (
+                  <FilesFallback onFileSelect={(file) => handleCoverSelect(file, "files")} />
+                )}
               </div>
             )}
 

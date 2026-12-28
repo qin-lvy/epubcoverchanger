@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { readPickedFile } from "./file-read.ts";
 
 export interface ExtractResult {
   coverBlob: Blob | null;
@@ -15,8 +16,8 @@ export interface GenerateEpubResult {
 }
 
 export async function extractCover(epubFile: File): Promise<ExtractResult> {
-  const arrayBuffer = await epubFile.arrayBuffer();
-  const zip = await JSZip.loadAsync(arrayBuffer);
+  const { buffer } = await readPickedFile(epubFile);
+  const zip = await JSZip.loadAsync(buffer);
 
   const containerFile = zip.file("META-INF/container.xml");
   if (!containerFile) {
