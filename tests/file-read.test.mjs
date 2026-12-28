@@ -112,6 +112,7 @@ test("the files picker avoids the photo picker on Android and changes nothing el
   assert.equal(filesPickerAccept("Mozilla/5.0 (X11; Linux x86_64) Chrome/157.0.0.0", 0), undefined);
   assert.equal(filesPickerAccept("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", 5), undefined);
   assert.equal(filesPickerAccept("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5), undefined);
+  assert.equal(filesPickerAccept("Mozilla/5.0 (Android 14; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0", 5), undefined);
   assert.equal(filesPickerAccept("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", 10), undefined);
 });
 

@@ -8,12 +8,12 @@
 export const FILES_PICKER_ACCEPT = "application/octet-stream";
 
 /**
- * Desktop browsers and iOS would filter images out with the generic type, so they get no
- * filter. Android asking for the desktop site calls itself Linux, hence the touch check.
+ * Only Chromium on Android treats the generic type as "any file"; Firefox, iOS and desktop
+ * browsers may filter images out with it, so they get no filter. Android asking for the desktop site calls itself Linux, hence the touch check.
  */
 export function filesPickerAccept(userAgent: string, maxTouchPoints = 0): string | undefined {
   const isAndroid = /Android/i.test(userAgent) || (/Linux/i.test(userAgent) && maxTouchPoints > 0);
-  return isAndroid ? FILES_PICKER_ACCEPT : undefined;
+  return isAndroid && /Chrome\//.test(userAgent) ? FILES_PICKER_ACCEPT : undefined;
 }
 
 export class FileReadError extends Error {
