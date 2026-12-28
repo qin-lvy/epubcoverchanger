@@ -10,7 +10,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import type JSZip from "jszip";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   checkDRM,
   extractCover,
@@ -181,6 +181,11 @@ export default function CoverReplacer() {
     null,
   );
   const [selectedSize, setSelectedSize] = useState<CoverSize>(FREE_SIZES[0]);
+  // The size can change while a cover is still loading; the crop step must follow the latest one.
+  const latestSize = useRef(selectedSize);
+  useEffect(() => {
+    latestSize.current = selectedSize;
+  }, [selectedSize]);
   const [showCropEditor, setShowCropEditor] = useState(false);
   const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
   const [offerFiles, setOfferFiles] = useState(false);
@@ -356,6 +361,7 @@ export default function CoverReplacer() {
             workflow_id: workflowId,
             stage: "cover_validation",
             reason: "file_too_large",
+            ...pickerDetails,
           });
         }
         showToast(t("error.imageLarge"));
@@ -367,18 +373,18 @@ export default function CoverReplacer() {
           selectedFile,
           getImageDimensions,
           () => {
-            // The output size must stay put until this read has settled.
             if (pick === latestCoverPick.current) setIsRereadingCover(true);
             return pauseBeforeRetry();
           },
         );
         if (pick !== latestCoverPick.current) return;
         setOfferFiles(false);
+        const size = latestSize.current;
         if (workflowId) {
           captureToolEvent(TOOL_FUNNEL_EVENTS[2], {
             workflow_id: workflowId,
             image_type: file.type,
-            target_preset: selectedSize.id,
+            target_preset: size.id,
             ...(retried ? { load_retried: true } : {}),
             ...(delayed ? { read_delayed: true } : {}),
             ...pickerDetails,
@@ -398,7 +404,7 @@ export default function CoverReplacer() {
         setExportedCoverFile(null);
         setExportedCoverDimensions(null);
 
-        if (selectedSize.width === 0) {
+        if (size.width === 0) {
           setAfterImageUrl(previewUrl);
           setExportedCoverFile(file);
           setExportedCoverDimensions(dimensions);
@@ -409,7 +415,7 @@ export default function CoverReplacer() {
             captureToolEvent(TOOL_FUNNEL_EVENTS[3], {
               workflow_id: workflowId,
               preparation_mode: "original",
-              target_preset: selectedSize.id,
+              target_preset: size.id,
             });
           }
           return;
@@ -449,7 +455,7 @@ export default function CoverReplacer() {
         if (pick === latestCoverPick.current) setIsRereadingCover(false);
       }
     },
-    [afterImageUrl, showToast, selectedSize, t, uploadedCoverPreviewUrl, workflowId],
+    [afterImageUrl, showToast, t, uploadedCoverPreviewUrl, workflowId],
   );
 
   const handleCropConfirm = useCallback(
@@ -657,7 +663,6 @@ export default function CoverReplacer() {
                   </label>
                   <select
                     value={selectedSize.id}
-                    disabled={isRereadingCover}
                     onChange={(e) => {
                       const found = FREE_SIZES.find((s) => s.id === e.target.value);
                       if (found) setSelectedSize(found);
