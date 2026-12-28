@@ -30,11 +30,12 @@ import {
 } from "@/lib/cover-sizes";
 import { captureToolEvent } from "@/lib/analytics";
 import { CoverLoadError, getOsFamily, loadCoverImage, sizeBucket } from "@/lib/cover-image-load";
-import { FileReadError, getBrowser } from "@/lib/file-read";
+import { FileReadError, getBrowser, pauseBeforeRetry } from "@/lib/file-read";
 import { useLocale } from "@/lib/i18n";
 import {
   createWorkflowId,
   TOOL_FAILURE_EVENT,
+  TOOL_FILES_EVENT,
   TOOL_FUNNEL_EVENTS,
 } from "@/lib/tool-analytics";
 import BeforeAfterSlider from "./BeforeAfterSlider";
@@ -183,7 +184,10 @@ export default function CoverReplacer() {
   const [showCropEditor, setShowCropEditor] = useState(false);
   const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
   const [offerFiles, setOfferFiles] = useState(false);
+  const [isRereadingCover, setIsRereadingCover] = useState(false);
+  // A slow read must not overwrite the result of a newer pick.
   const latestCoverPick = useRef(0);
+  const latestEpubPick = useRef(0);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -211,6 +215,7 @@ export default function CoverReplacer() {
     setShowCropEditor(false);
     setPendingCoverFile(null);
     setOfferFiles(false);
+    setIsRereadingCover(false);
     latestCoverPick.current += 1;
     setWorkflowId(null);
   }, [afterImageUrl, beforeImageUrl, uploadedCoverPreviewUrl]);
@@ -230,6 +235,8 @@ export default function CoverReplacer() {
 
   const handleEpubSelect = useCallback(
     async (file: File) => {
+      const pick = (latestEpubPick.current += 1);
+      setIsProcessingEpub(false);
       const newWorkflowId = createWorkflowId();
       setWorkflowId(newWorkflowId);
       captureToolEvent(TOOL_FUNNEL_EVENTS[0], { workflow_id: newWorkflowId });
@@ -255,7 +262,8 @@ export default function CoverReplacer() {
 
       setIsProcessingEpub(true);
       try {
-        const result = await extractCover(file);
+        const result = await extractCover(file, pauseBeforeRetry);
+        if (pick !== latestEpubPick.current) return;
 
         if (checkDRM(result.zip)) {
           captureToolEvent(TOOL_FAILURE_EVENT, {
@@ -266,7 +274,6 @@ export default function CoverReplacer() {
           showToast(
             t("error.drm"),
           );
-          setIsProcessingEpub(false);
           return;
         }
 
@@ -314,11 +321,12 @@ export default function CoverReplacer() {
           ...deviceDetails(),
           ...(readError ? { read_error: readError } : {}),
         });
+        if (pick !== latestEpubPick.current) return;
         showToast(
           t(readError ? "error.epubUnreadable" : "error.corrupt"),
         );
       } finally {
-        setIsProcessingEpub(false);
+        if (pick === latestEpubPick.current) setIsProcessingEpub(false);
       }
     },
     [afterImageUrl, beforeImageUrl, exportedCoverFile, showToast, t],
@@ -326,8 +334,8 @@ export default function CoverReplacer() {
 
   const handleCoverSelect = useCallback(
     async (selectedFile: File, picker?: "files") => {
-      // A slow read must not overwrite the result of a newer pick.
       const pick = (latestCoverPick.current += 1);
+      setIsRereadingCover(false);
       const pickerDetails = picker ? { picker } : {};
 
       if (!isValidCoverImage(selectedFile)) {
@@ -355,7 +363,15 @@ export default function CoverReplacer() {
       }
 
       try {
-        const { file, dimensions, retried, delayed } = await loadCoverImage(selectedFile, getImageDimensions);
+        const { file, dimensions, retried, delayed } = await loadCoverImage(
+          selectedFile,
+          getImageDimensions,
+          () => {
+            // The output size must stay put until this read has settled.
+            if (pick === latestCoverPick.current) setIsRereadingCover(true);
+            return pauseBeforeRetry();
+          },
+        );
         if (pick !== latestCoverPick.current) return;
         setOfferFiles(false);
         if (workflowId) {
@@ -429,6 +445,8 @@ export default function CoverReplacer() {
                 : "error.imageLoad",
           ),
         );
+      } finally {
+        if (pick === latestCoverPick.current) setIsRereadingCover(false);
       }
     },
     [afterImageUrl, showToast, selectedSize, t, uploadedCoverPreviewUrl, workflowId],
@@ -639,6 +657,7 @@ export default function CoverReplacer() {
                   </label>
                   <select
                     value={selectedSize.id}
+                    disabled={isRereadingCover}
                     onChange={(e) => {
                       const found = FREE_SIZES.find((s) => s.id === e.target.value);
                       if (found) setSelectedSize(found);
@@ -655,9 +674,16 @@ export default function CoverReplacer() {
                     ))}
                   </select>
                 </div>
-                <CoverUploader onFileSelect={handleCoverSelect} />
+                <CoverUploader onFileSelect={handleCoverSelect} isLoading={isRereadingCover} />
                 {offerFiles && (
-                  <FilesFallback onFileSelect={(file) => handleCoverSelect(file, "files")} />
+                  <FilesFallback
+                    onOpen={() => {
+                      if (workflowId) {
+                        captureToolEvent(TOOL_FILES_EVENT, { workflow_id: workflowId, ...deviceDetails() });
+                      }
+                    }}
+                    onFileSelect={(file) => handleCoverSelect(file, "files")}
+                  />
                 )}
               </div>
             )}

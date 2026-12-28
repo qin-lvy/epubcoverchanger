@@ -9,6 +9,9 @@ export const TOOL_FUNNEL_EVENTS = [
 
 export const TOOL_SAVE_EVENT = "tool_save_clicked";
 
+/** The fallback file chooser was opened; a pick that follows carries picker "files". */
+export const TOOL_FILES_EVENT = "tool_files_clicked";
+
 export const TOOL_FAILURE_EVENT = "tool_failed";
 
 /** Metadata editor funnel; failures reuse TOOL_FAILURE_EVENT with tool "metadata". */
@@ -29,6 +32,7 @@ export type ToolEvent =
   | ToolFunnelEvent
   | (typeof METADATA_EVENTS)[number]
   | typeof TOOL_SAVE_EVENT
+  | typeof TOOL_FILES_EVENT
   | typeof TOOL_FAILURE_EVENT;
 export type ToolEventProperties = {
   workflow_id: string;

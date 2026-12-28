@@ -45,6 +45,11 @@ test("an unreadable file is tried once more after a pause, then given up", async
   assert.equal((await readPickedFile(recovered, noWait)).delayed, true);
   assert.equal(recovered.reads, 2);
 
+  // Without a wait (the batch page) nothing is read twice, so long lists do not slow down.
+  const once = flakyFile(1);
+  await assert.rejects(readPickedFile(once), (e) => e.reason === "NotReadableError");
+  assert.equal(once.reads, 1);
+
   const broken = flakyFile(99);
   await assert.rejects(readPickedFile(broken, noWait), (e) => e instanceof FileReadError && e.reason === "NotReadableError");
   assert.equal(broken.reads, 2);
@@ -77,7 +82,7 @@ test("cover loading reports why the file could not be read, and marks a delayed 
 });
 
 test("an unreadable EPUB is told apart from a damaged one", async () => {
-  await assert.rejects(extractCover(flakyFile(99)), (e) => e instanceof FileReadError);
+  await assert.rejects(extractCover(flakyFile(99), noWait), (e) => e instanceof FileReadError);
   await assert.rejects(
     extractCover(new File(["not a zip"], "a.epub")),
     (e) => !(e instanceof FileReadError),
@@ -101,9 +106,13 @@ test("recognises the browsers that matter, with the major version only", () => {
 test("the files picker avoids the photo picker on Android and changes nothing elsewhere", () => {
   // Any image/ type would bring the photo picker or a camera permission prompt back.
   assert.equal(FILES_PICKER_ACCEPT, "application/octet-stream");
-  assert.equal(filesPickerAccept("android"), FILES_PICKER_ACCEPT);
-  assert.equal(filesPickerAccept("ios"), undefined);
-  assert.equal(filesPickerAccept("other"), undefined);
+  assert.equal(filesPickerAccept("Mozilla/5.0 (Linux; Android 10; K) Chrome/157.0.0.0 Mobile", 5), FILES_PICKER_ACCEPT);
+  // Android asking for the desktop site.
+  assert.equal(filesPickerAccept("Mozilla/5.0 (X11; Linux x86_64) Chrome/157.0.0.0", 5), FILES_PICKER_ACCEPT);
+  assert.equal(filesPickerAccept("Mozilla/5.0 (X11; Linux x86_64) Chrome/157.0.0.0", 0), undefined);
+  assert.equal(filesPickerAccept("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", 5), undefined);
+  assert.equal(filesPickerAccept("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5), undefined);
+  assert.equal(filesPickerAccept("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", 10), undefined);
 });
 
 test("the everyday pickers keep their accept values", async () => {

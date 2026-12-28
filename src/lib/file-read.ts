@@ -1,5 +1,3 @@
-export type OsFamily = "ios" | "android" | "other";
-
 /**
  * Android's system photo picker can hand Chrome a file that Chrome then refuses to
  * read, and that same file never becomes readable again; only a new pick helps
@@ -9,9 +7,13 @@ export type OsFamily = "ios" | "android" | "other";
  */
 export const FILES_PICKER_ACCEPT = "application/octet-stream";
 
-/** Desktop browsers and iOS would filter images out with the generic type, so they get no filter. */
-export function filesPickerAccept(os: OsFamily): string | undefined {
-  return os === "android" ? FILES_PICKER_ACCEPT : undefined;
+/**
+ * Desktop browsers and iOS would filter images out with the generic type, so they get no
+ * filter. Android asking for the desktop site calls itself Linux, hence the touch check.
+ */
+export function filesPickerAccept(userAgent: string, maxTouchPoints = 0): string | undefined {
+  const isAndroid = /Android/i.test(userAgent) || (/Linux/i.test(userAgent) && maxTouchPoints > 0);
+  return isAndroid ? FILES_PICKER_ACCEPT : undefined;
 }
 
 export class FileReadError extends Error {
@@ -25,21 +27,24 @@ export class FileReadError extends Error {
 }
 
 const RETRY_DELAY_MS = 1000;
-const pause = () => new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+export const pauseBeforeRetry = () => new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
 
 function readErrorName(error: unknown): string {
   const name = error instanceof Error || error instanceof DOMException ? error.name : "";
   return /^[A-Za-z]{1,40}$/.test(name) ? name : "other";
 }
 
-/** Reads a picked file, trying once more after a short pause for passing failures. */
+/** Reads a picked file. With `wait`, a failed read is tried once more after waiting. */
 export async function readPickedFile(
   file: Pick<File, "arrayBuffer">,
-  wait: () => Promise<void> = pause,
+  wait?: () => Promise<void>,
 ): Promise<{ buffer: ArrayBuffer; delayed: boolean }> {
   let reason = "empty";
   for (const delayed of [false, true]) {
-    if (delayed) await wait();
+    if (delayed) {
+      if (!wait) break;
+      await wait();
+    }
     try {
       const buffer = await file.arrayBuffer();
       if (buffer.byteLength > 0) return { buffer, delayed };

@@ -15,8 +15,9 @@ export interface GenerateEpubResult {
   error?: string;
 }
 
-export async function extractCover(epubFile: File): Promise<ExtractResult> {
-  const { buffer } = await readPickedFile(epubFile);
+/** Throws FileReadError when the browser cannot read the file; with `wait` it tries twice. */
+export async function extractCover(epubFile: File, wait?: () => Promise<void>): Promise<ExtractResult> {
+  const { buffer } = await readPickedFile(epubFile, wait);
   const zip = await JSZip.loadAsync(buffer);
 
   const containerFile = zip.file("META-INF/container.xml");

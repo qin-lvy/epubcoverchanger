@@ -1,8 +1,7 @@
 import type { ImageDimensions } from "./cover-sizes.ts";
-import { FileReadError, readPickedFile, type OsFamily } from "./file-read.ts";
+import { FileReadError, readPickedFile } from "./file-read.ts";
 
-export type { OsFamily };
-
+export type OsFamily = "ios" | "android" | "other";
 export type DetectedImageFormat = "jpeg" | "png" | "webp" | "gif" | "heic" | "avif" | "unknown";
 
 const HEIC_BRANDS = ["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1", "msf1"];
@@ -60,7 +59,7 @@ export interface LoadedCover {
 /**
  * Loads a chosen cover image. Phone photo pickers sometimes hand over a file
  * that the browser cannot read, so a failed decode is retried from a fresh
- * in-memory copy of the bytes.
+ * in-memory copy of the bytes. With `wait`, unreadable bytes are tried once more.
  */
 export async function loadCoverImage(
   file: File,
