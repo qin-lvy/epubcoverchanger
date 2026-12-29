@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { authorPath, authorPerson } from "@/lib/author";
+import { BlogFigure } from "@/components/BlogFigure";
 import { Cite, SourceList, type BlogSource } from "@/components/BlogSources";
 import { localizedAlternates } from "@/lib/localized-routes";
 
@@ -75,13 +76,22 @@ const sizes = [
   },
 ];
 
+const shapes = [
+  { image: "Square (1:1)", standard: ["400 px top and bottom", "33% of the width"], kindle: ["480 px top and bottom", "38% of the width"] },
+  { image: "3:4", standard: ["133 px top and bottom", "11% of the width"], kindle: ["213 px top and bottom", "17% of the width"] },
+  { image: "2:3", standard: ["None", "Nothing"], kindle: ["80 px top and bottom", "6% of the width"] },
+  { image: "5:8 (1:1.6)", standard: ["50 px left and right", "6% of the height"], kindle: ["None", "Nothing"] },
+  { image: "Phone screen (9:16)", standard: ["125 px left and right", "16% of the height"], kindle: ["80 px left and right", "10% of the height"] },
+];
+
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: "EPUB cover size for Kindle, Kobo, Apple Books and Google Play",
   description,
   url: pageUrl,
-  dateModified: "2026-11-05",
+  datePublished: "2026-05-29",
+  dateModified: "2026-12-29",
   author: authorPerson,
   publisher: { "@type": "Organization", name: "EpubCoverChanger.com", url: "https://epubcoverchanger.com" },
 };
@@ -103,7 +113,7 @@ export default function BestEpubCoverSizePage() {
         EPUB cover size for Kindle, Kobo, Apple Books and Google Play
       </h1>
       <p className="mt-4 text-sm text-gray-500">
-        Last updated: November 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
+        Last updated: December 2026 · By <Link href={authorPath} className="text-primary hover:underline">Qin</Link>
       </p>
 
       <div className="mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6">
@@ -181,6 +191,53 @@ export default function BestEpubCoverSizePage() {
           the edges, and <em>Fill</em> for full-bleed artwork. Never stretch the
           image to hit a size.
         </p>
+        <BlogFigure
+          src="/blog/epub-cover-fit-vs-fill.webp"
+          width={1608}
+          height={750}
+          alt="One 1600 by 2560 cover exported four ways. At 2:3, Fit adds 50 pixels of background left and right and Fill cuts 80 pixels from top and bottom. At 3:4, Fit adds 125 pixels left and right and Fill cuts 200 pixels from top and bottom, which removes the top and bottom of the gold frame."
+        >
+          One 1600 x 2560 cover exported with our tool at 1600 x 2400 (2:3) and
+          1500 x 2000 (3:4). At 3:4, Fill cuts off the top and bottom of the
+          gold frame.
+        </BlogFigure>
+      </section>
+
+      <section className={body}>
+        <h2 className={h2}>What happens to your image at each size</h2>
+        <p>
+          Find the shape of your image on the left. The table shows how much
+          background Fit adds on each side, and how much of the picture Fill
+          cuts off in total.
+        </p>
+        <div className="overflow-x-auto rounded-2xl border border-gray-200">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="bg-gray-50 text-gray-500">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Your image</th>
+                <th className="px-4 py-3 font-semibold">1600 x 2400, Fit adds</th>
+                <th className="px-4 py-3 font-semibold">1600 x 2400, Fill cuts</th>
+                <th className="px-4 py-3 font-semibold">1600 x 2560, Fit adds</th>
+                <th className="px-4 py-3 font-semibold">1600 x 2560, Fill cuts</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {shapes.map((row) => (
+                <tr key={row.image}>
+                  <td className="px-4 py-3 font-semibold text-gray-950">{row.image}</td>
+                  {[...row.standard, ...row.kindle].map((cell, index) => (
+                    <td key={index} className="px-4 py-3">{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A square image loses a third of its width with Fill, so use Fit, or
+          extend the artwork before you export. A 2:3 image loses only about 6%
+          on Kindle, which is safe unless there is text close to the sides.
+        </p>
       </section>
 
       <section className={body}>
@@ -192,6 +249,12 @@ export default function BestEpubCoverSizePage() {
           requirement, and it rejects covers that are excessively blurry or
           pixelated
           <Cite n={2} />.
+        </p>
+        <p>
+          File size is rarely the limit. The cover above came out between 128 KB
+          and 161 KB at 1600 x 2560, 1600 x 2400 and 1500 x 2000, far below
+          Kobo&apos;s 5 MB. It is a flat design; a detailed photo or painting
+          makes a larger file.
         </p>
       </section>
 
