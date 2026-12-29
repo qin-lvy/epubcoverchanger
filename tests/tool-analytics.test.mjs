@@ -30,7 +30,7 @@ test("keeps save intent outside the core funnel", () => {
 test("uses one separate event for categorized failures", () => {
   assert.equal(TOOL_FAILURE_EVENT, "tool_failed");
   assert.deepEqual(TOOL_FAILURE_STAGES, ["epub_validation", "epub_parse", "cover_validation", "cover_prepare", "download"]);
-  assert.deepEqual(TOOL_FAILURE_REASONS, ["invalid_file_type", "file_too_large", "drm_protected", "parse_error", "image_load_error", "generation_error"]);
+  assert.deepEqual(TOOL_FAILURE_REASONS, ["invalid_file_type", "file_too_large", "drm_protected", "parse_error", "file_unreadable", "image_load_error", "generation_error"]);
 });
 
 test("removes private and free-text properties from tool analytics", () => {
