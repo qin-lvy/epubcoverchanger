@@ -57,30 +57,28 @@ export interface LoadedCover {
 }
 
 /**
- * Loads a chosen cover image. Phone photo pickers sometimes hand over a file
- * that the browser cannot read, so a failed decode is retried from a fresh
- * in-memory copy of the bytes. With `wait`, unreadable bytes are tried once more.
+ * Loads a chosen cover image and keeps its bytes in memory. A phone can refuse to read a
+ * picked photo at any later moment, so cropping and downloading must not go back to the file.
+ * With `wait`, unreadable bytes are tried once more. If the picked file does not decode,
+ * the in-memory copy is tried, since the bytes may have become readable by then.
  */
 export async function loadCoverImage(
   file: File,
   getDimensions: (file: File) => Promise<ImageDimensions>,
   wait?: () => Promise<void>,
 ): Promise<LoadedCover> {
-  try {
-    return { file, dimensions: await getDimensions(file), retried: false, delayed: false };
-  } catch {
-    // Fall through to the retry below.
-  }
+  const decoded = await getDimensions(file).catch(() => null);
 
   const { buffer, delayed } = await readPickedFile(file, wait).catch((error) => {
     throw new CoverLoadError("unknown", false, error instanceof FileReadError ? error.reason : undefined);
   });
-
-  const format = detectImageFormat(new Uint8Array(buffer, 0, Math.min(32, buffer.byteLength)));
   const copy = new File([buffer], file.name, { type: file.type, lastModified: file.lastModified });
+  if (decoded) return { file: copy, dimensions: decoded, retried: false, delayed };
+
   try {
     return { file: copy, dimensions: await getDimensions(copy), retried: true, delayed };
   } catch {
+    const format = detectImageFormat(new Uint8Array(buffer, 0, Math.min(32, buffer.byteLength)));
     throw new CoverLoadError(format, true);
   }
 }

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import JSZip from "jszip";
+
 import {
   CoverLoadError,
   detectImageFormat,
@@ -8,6 +10,7 @@ import {
   loadCoverImage,
   sizeBucket,
 } from "../src/lib/cover-image-load.ts";
+import { generateUpdatedEpub } from "../src/lib/epub.ts";
 import { sanitizeToolProperties } from "../src/lib/tool-analytics.ts";
 
 const bytes = (...parts) => {
@@ -44,12 +47,33 @@ test("buckets sizes and recognises phone systems", () => {
 
 const jpegFile = () => new File([bytes([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])], "cover.jpg", { type: "image/jpeg" });
 
-test("returns the original file when it loads first time", async () => {
+test("a picture that loads first time is kept in memory", async () => {
   const file = jpegFile();
-  const result = await loadCoverImage(file, async () => ({ width: 10, height: 20 }));
-  assert.equal(result.file, file);
+  let calls = 0;
+  const result = await loadCoverImage(file, async () => { calls += 1; return { width: 10, height: 20 }; });
+  assert.equal(calls, 1);
   assert.equal(result.retried, false);
+  assert.equal(result.delayed, false);
   assert.deepEqual(result.dimensions, { width: 10, height: 20 });
+  assert.deepEqual([result.file.name, result.file.type, result.file.lastModified], [file.name, file.type, file.lastModified]);
+  assert.deepEqual(new Uint8Array(await result.file.arrayBuffer()), new Uint8Array(await file.arrayBuffer()));
+});
+
+test("the book can still be made when the phone locks the picture after the pick", async () => {
+  const picture = jpegFile();
+  let locked = false;
+  const picked = {
+    name: picture.name, type: picture.type, lastModified: 5,
+    arrayBuffer: async () => {
+      if (locked) throw new DOMException("The requested file could not be read", "NotReadableError");
+      return picture.arrayBuffer();
+    },
+  };
+  const { file } = await loadCoverImage(picked, async () => ({ width: 10, height: 20 }));
+  locked = true;
+  const zip = new JSZip();
+  zip.file("mimetype", "application/epub+zip");
+  assert.equal((await generateUpdatedEpub(zip, "images/cover.jpg", file, "book.epub")).success, true);
 });
 
 test("retries once from a fresh copy of the bytes", async () => {
