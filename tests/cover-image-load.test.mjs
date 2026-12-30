@@ -53,6 +53,7 @@ const oneReadPhoto = () => {
   let reads = 0;
   return {
     name: photo.name, type: photo.type, lastModified: 5,
+    get reads() { return reads; },
     arrayBuffer: async () => {
       reads += 1;
       if (reads > 1) throw new DOMException("The requested file could not be read", "NotReadableError");
@@ -78,6 +79,7 @@ test("the picked photo is read once, before decoding, and never again", async ()
   zip.file("mimetype", "application/epub+zip");
   const made = await generateUpdatedEpub(zip, "images/cover.jpg", file, "book.epub");
   assert.equal(made.success, true);
+  assert.equal(photo.reads, 1);
   const book = await JSZip.loadAsync(await made.file.arrayBuffer());
   assert.deepEqual(
     await book.file("images/cover.jpg").async("uint8array"),
