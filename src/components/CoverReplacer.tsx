@@ -369,7 +369,7 @@ export default function CoverReplacer() {
       }
 
       try {
-        const { file, dimensions, retried, delayed } = await loadCoverImage(
+        const { file, dimensions, delayed } = await loadCoverImage(
           selectedFile,
           getImageDimensions,
           () => {
@@ -385,7 +385,6 @@ export default function CoverReplacer() {
             workflow_id: workflowId,
             image_type: file.type,
             target_preset: size.id,
-            ...(retried ? { load_retried: true } : {}),
             ...(delayed ? { read_delayed: true } : {}),
             ...pickerDetails,
             ...deviceDetails(),

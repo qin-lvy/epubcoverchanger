@@ -73,11 +73,7 @@ test("cover loading reports why the file could not be read, and marks a delayed 
     (e) => e instanceof CoverLoadError && e.fileReadable === false && e.readError === "NotReadableError",
   );
   const file = flakyFile(1);
-  const result = await loadCoverImage(file, async (f) => {
-    if (f === file) throw new Error("not ready");
-    return { width: 1, height: 2 };
-  }, noWait);
-  assert.equal(result.retried, true);
+  const result = await loadCoverImage(file, async () => ({ width: 1, height: 2 }), noWait);
   assert.equal(result.delayed, true);
 });
 

@@ -47,49 +47,42 @@ test("buckets sizes and recognises phone systems", () => {
 
 const jpegFile = () => new File([bytes([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])], "cover.jpg", { type: "image/jpeg" });
 
-test("a picture that loads first time is kept in memory", async () => {
-  const file = jpegFile();
-  let calls = 0;
-  const result = await loadCoverImage(file, async () => { calls += 1; return { width: 10, height: 20 }; });
-  assert.equal(calls, 1);
-  assert.equal(result.retried, false);
-  assert.equal(result.delayed, false);
-  assert.deepEqual(result.dimensions, { width: 10, height: 20 });
-  assert.deepEqual([result.file.name, result.file.type, result.file.lastModified], [file.name, file.type, file.lastModified]);
-  assert.deepEqual(new Uint8Array(await result.file.arrayBuffer()), new Uint8Array(await file.arrayBuffer()));
-});
-
-test("the book can still be made when the phone locks the picture after the pick", async () => {
-  const picture = jpegFile();
-  let locked = false;
-  const picked = {
-    name: picture.name, type: picture.type, lastModified: 5,
+/** A picked photo the phone lets go of exactly once, as Chrome on Android can do. */
+const oneReadPhoto = () => {
+  const photo = jpegFile();
+  let reads = 0;
+  return {
+    name: photo.name, type: photo.type, lastModified: 5,
     arrayBuffer: async () => {
-      if (locked) throw new DOMException("The requested file could not be read", "NotReadableError");
-      return picture.arrayBuffer();
+      reads += 1;
+      if (reads > 1) throw new DOMException("The requested file could not be read", "NotReadableError");
+      return photo.arrayBuffer();
     },
   };
-  const { file } = await loadCoverImage(picked, async () => ({ width: 10, height: 20 }));
-  locked = true;
+};
+/** Stands in for the browser's decoder: it has to read the file too. */
+const decode = async (file) => {
+  if ((await file.arrayBuffer()).byteLength === 0) throw new Error("decode failed");
+  return { width: 10, height: 20 };
+};
+
+test("the picked photo is read once, before decoding, and never again", async () => {
+  const photo = oneReadPhoto();
+  const { file, dimensions, delayed } = await loadCoverImage(photo, decode);
+  assert.notEqual(file, photo);
+  assert.deepEqual([file.name, file.type, file.lastModified], ["cover.jpg", "image/jpeg", 5]);
+  assert.deepEqual(dimensions, { width: 10, height: 20 });
+  assert.equal(delayed, false);
+
   const zip = new JSZip();
   zip.file("mimetype", "application/epub+zip");
-  assert.equal((await generateUpdatedEpub(zip, "images/cover.jpg", file, "book.epub")).success, true);
-});
-
-test("retries once from a fresh copy of the bytes", async () => {
-  const file = jpegFile();
-  let calls = 0;
-  const result = await loadCoverImage(file, async (f) => {
-    calls += 1;
-    if (f === file) throw new Error("not ready");
-    return { width: 1600, height: 2400 };
-  });
-  assert.equal(calls, 2);
-  assert.equal(result.retried, true);
-  assert.notEqual(result.file, file);
-  assert.equal(result.file.name, "cover.jpg");
-  assert.equal(result.file.type, "image/jpeg");
-  assert.deepEqual(new Uint8Array(await result.file.arrayBuffer()), new Uint8Array(await file.arrayBuffer()));
+  const made = await generateUpdatedEpub(zip, "images/cover.jpg", file, "book.epub");
+  assert.equal(made.success, true);
+  const book = await JSZip.loadAsync(await made.file.arrayBuffer());
+  assert.deepEqual(
+    await book.file("images/cover.jpg").async("uint8array"),
+    new Uint8Array(await jpegFile().arrayBuffer()),
+  );
 });
 
 test("reports HEIC data saved under a .jpg name", async () => {
@@ -117,8 +110,8 @@ test("analytics keep the new diagnostics and nothing about the image itself", ()
   assert.deepEqual(
     sanitizeToolProperties({
       workflow_id: "w", reason: "image_load_error", detected_format: "heic", file_readable: true,
-      size_bucket: "1_5mb", os_family: "android", load_retried: true, file_name: "IMG_0001.jpg",
+      size_bucket: "1_5mb", os_family: "android", file_name: "IMG_0001.jpg",
     }),
-    { workflow_id: "w", reason: "image_load_error", detected_format: "heic", file_readable: true, size_bucket: "1_5mb", os_family: "android", load_retried: true },
+    { workflow_id: "w", reason: "image_load_error", detected_format: "heic", file_readable: true, size_bucket: "1_5mb", os_family: "android" },
   );
 });
